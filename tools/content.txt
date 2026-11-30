@@ -137,13 +137,13 @@ Arroz con pollo | Arroz con pollo | Ryż z kurczakiem | neutral | El arroz con p
 Picadillo | Guiso de verdura picada | Siekane duszone warzywa | neutral | Un gallo de picadillo de papa. | Se hace de papa, chayote, arracache, vainica… | 🥔 |  | ok
 Un gallo | Una tortilla con relleno | Tortilla z nadzieniem | neutral | Me regala dos gallos de picadillo. | No confundir con el animal ni con el «gallo pinto». | 🌮 |  | ok
 Café chorreado | Café colado en chorreador | Kawa parzona przez materiałowy filtr | neutral | Aquí el café es chorreado, como en la casa. | El chorreador es un soporte de madera con una bolsita de tela. | ☕ |  | ok
-Agua dulce | Bebida de tapa de dulce (panela) con agua o leche | Napój z nierafinowanego cukru trzcinowego | neutral | En las mañanas frías, un agua dulce. | Se toma caliente. | 🍵 |  | ok
+Agua dulce | Bebida de tapa de dulce (panela) con agua o leche | Napój z nierafinowanego cukru trzcinowego | neutral | En las mañanas frías, un agua dulce. | Casi siempre se toma caliente. | 🍵 |  | ok
 Tapa de dulce | Panela, azúcar de caña sin refinar | Nierafinowany cukier trzcinowy w bloku | neutral | El agua dulce se hace con tapa de dulce. |  | 🟫 |  | ok
 ¿Me regala la cuenta? | ¿Me trae la cuenta, por favor? | Poproszę rachunek. | neutral | Disculpe, ¿me regala la cuenta? |  | 🧾 |  | ok
 ~ eliminada (ID 100, situación «soda», marcada «dudoso» en la revisión)
 ¿Qué se va a servir? | ¿Qué va a tomar? / ¿Qué desea? | Co podać? | neutral | Buenas, ¿qué se va a servir? | Pregunta típica del salonero. | 📝 |  | ok
 Para llevar | Para llevar | Na wynos | neutral | Un casado para llevar, por favor. |  | 🥡 |  | ok
-Para comer aquí | Para tomar aquí | Na miejscu | neutral | ¿Para comer aquí o para llevar? |  | 🍽️ |  | ok
+Para comer aquí | Para comer en el local | Na miejscu | neutral | ¿Para comer aquí o para llevar? |  | 🍽️ |  | ok
 ~ eliminada (ID 104, situación «soda», marcada «dudoso» en la revisión)
 ~ eliminada (ID 105, situación «soda», marcada «dudoso» en la revisión)
 ~ eliminada (ID 106, situación «soda», marcada «dudoso» en la revisión)
@@ -166,7 +166,7 @@ La pulpería / la pulpe | Tienda de barrio, colmado | Osiedlowy sklepik | neutra
 ¿Tiene…? | ¿Tiene…? / ¿Hay…? | Czy jest…? / Czy ma Pan…? | neutral | ¿Tiene tortillas? |  | ❓ |  | ok
 ¿Cuánto es? | ¿Cuánto le debo? | Ile płacę? | neutral | ¿Cuánto es todo? |  | 💰 |  | ok
 Un rojo | Un billete de mil colones | Banknot tysiąc colones | coloquial | Eso vale un rojo. | Por el color del billete de mil. | 💴 |  | ok
-Una teja | Cien colones | Sto colones | coloquial | Présteme una teja para el bus. |  | 🪙 |  | ok
+Una teja | Cien colones | Sto colones | coloquial | Me faltó una teja para completar el pasaje. |  | 🪙 |  | ok
 ~ eliminada (ID 117, situación «pulpe», marcada «dudoso» en la revisión)
 Harina | Dinero | Kasa / forsa | coloquial | No tengo harina para salir este finde. |  | 💸 |  | ok
 Plata | Dinero | Pieniądze | neutral | ¿Me alcanza la plata? |  | 💵 |  | ok
@@ -238,12 +238,12 @@ Un tanto | Un montoncito (medida informal) | Kupka / porcja | neutral | Deme un 
 Un rollo de culantro | Un manojo de cilantro | Pęczek kolendry | neutral | ¿Me regala un rollo de culantro? | En Costa Rica «culantro» = cilantro. | 🌿 |  | ok
 Chile dulce | Pimiento | Papryka | neutral | Dos chiles dulces para el arroz. | «Chile» solo, sin «dulce», es el picante. | 🫑 |  | ok
 Vainica | Judía verde | Fasolka szparagowa | neutral | Medio kilo de vainica, por favor. |  | 🫛 |  | ok
-Chayote | Chayote (calabacita verde) | Chayote (kolczoch jadalny) | neutral | El picadillo de chayote es buenísimo. |  | 🥒 |  | ok
+Chayote | Chayote (hortaliza verde de la familia de la calabaza) | Chayote (kolczoch jadalny) | neutral | El picadillo de chayote es buenísimo. |  | 🥒 |  | ok
 Elote | Mazorca de maíz tierno | Kolba kukurydzy | neutral | Elotes asados en la feria. |  | 🌽 |  | ok
 Banano / plátano | Plátano de postre / plátano macho | Banan / banan warzywny (platan) | neutral | Plátano maduro para el casado. | Ojo: «banano» se come crudo; «plátano» es el que se cocina. | 🍌 |  | ok
 Pipa | Coco verde para beber | Zielony kokos do picia | neutral | Una pipa bien fría, por favor. |  | 🥥 |  | ok
-Guanábana | Guanábana | Flaszowiec (guanábana) | neutral | Fresco de guanábana en leche. |  | 🍈 |  | ok
-Mamones | Mamones (fruta de cáscara roja con pelos) | Rambutan | neutral | Una bolsa de mamones chinos. | «Mamón chino» = rambután. | 🍒 |  | ok
+Guanábana | Guanábana | Graviola (flaszowiec miękkociernisty) | neutral | Fresco de guanábana en leche. |  | 🍈 |  | ok
+Mamones | Mamones chinos: rambutanes (cáscara roja con pelitos) | Rambutan | neutral | Una bolsa de mamones chinos. | «Mamón chino» = rambután. «Mamón» solo es otra fruta: verde, de cáscara dura. | 🍒 |  | ok
 Está barato / está caro | Está barato / caro | Tanie / drogie | neutral | Diay, está caro el aguacate esta semana. |  | 💲 |  | ok
 ¿Me hace un descuentico? | ¿Me hace una rebaja? | Da Pan małą zniżkę? | neutral | Si le llevo dos, ¿me hace un descuentico? | El regateo en la feria es suave y con diminutivo. | 🤏 |  | ok
 Se lo dejo en… | Se lo vendo por… | Oddam za… | neutral | Se lo dejo en dos rojos. |  | 🤝 |  | ok
@@ -344,11 +344,11 @@ Vieras qué rico | No te imaginas lo rico que está | Nie uwierzysz, jakie pyszn
 ~ eliminada (ID 261, situación «tram»)
 
 ## playa | Playa y naturaleza | Plaża i przyroda | 🏖️ | Ir a la playa, entender el clima («verano» e «invierno»), los animales y las expresiones de paseo. | Wyjazd na plażę, zrozumienie klimatu („lato” i „zima”), zwierzęta i wyrażenia wycieczkowe.
-El verano | La estación seca (diciembre a abril) | Pora sucha (od grudnia do kwietnia) | neutral | En verano vamos a Guanacaste. | Nada que ver con los meses del verano europeo. | ☀️ |  | ok
+El verano | La estación seca (diciembre a abril) | Pora sucha (od grudnia do kwietnia) | neutral | En verano vamos a Guanacaste. | Nada que ver con los meses del verano europeo. Vale para el Valle Central y el Pacífico; en el Caribe la lluvia se reparte distinto. | ☀️ |  | ok
 El invierno | La estación lluviosa (mayo a noviembre) | Pora deszczowa (od maja do listopada) | neutral | En invierno llueve todas las tardes. | Aunque haga calor, si llueve es «invierno». | 🌧️ |  | ok
 ~ eliminada (ID 264, situación «playa», marcada «dudoso» en la revisión)
 Un aguacero | Lluvia fuerte | Ulewa | neutral | Se vino un aguacero a las dos. |  | 🌧️ |  | ok
-El veranillo de San Juan | Pausa seca dentro de la época lluviosa | Krótka przerwa w porze deszczowej | neutral | En julio cae el veranillo de San Juan. |  | 🌤️ |  | ok
+El veranillo de San Juan | Pausa seca dentro de la época lluviosa | Krótka przerwa w porze deszczowej | neutral | A finales de junio suele llegar el veranillo de San Juan. | Lleva el nombre del día de San Juan (24 de junio). | 🌤️ |  | ok
 Pasear | Ir de excursión, de viaje | Jechać na wycieczkę | neutral | El finde nos vamos a pasear a la playa. | «Pasear» = salir de viaje, no solo caminar. | 🚗 |  | ok
 Un paseo / una gira | Una excursión | Wycieczka | neutral | La gira del cole fue al volcán Poás. |  | 🌋 |  | ok
 ~ eliminada (ID 269, situación «playa», marcada «dudoso» en la revisión)
@@ -386,7 +386,7 @@ El Niño Dios | El Niño Jesús (quien trae los regalos) | Dzieciątko Jezus (pr
 El rezo del Niño | Rezo para guardar el portal (enero o febrero) | Modlitwa na zakończenie okresu szopki | neutral | Nos invitaron al rezo del Niño en febrero. | Al final se comparten tamales, café y rompope. | 🕯️ |  | ok
 El rompope | Bebida de huevo, leche y licor | Napój z jajek, mleka i alkoholu (ajerkoniak) | neutral | Un rompope bien frío, por favor. |  | 🥛 |  | ok
 Queque navideño | Pastel de frutas de Navidad | Świąteczne ciasto z bakaliami | neutral | Mi tía hace el queque navideño desde noviembre. |  | 🎂 |  | ok
-La pierna | Pierna de cerdo al horno | Pieczona szynka wieprzowa | neutral | El 24 cenamos pierna. |  | 🍖 |  | ok
+La pierna | Pierna de cerdo al horno | Pieczony udziec wieprzowy | neutral | El 24 cenamos pierna. |  | 🍖 |  | ok
 El tope | Desfile de caballos (26 de diciembre) | Parada konna 26 grudnia | neutral | Vamos al tope de San José. |  | 🐎 | San José | ok
 El Festival de la Luz | Desfile nocturno navideño | Nocna świąteczna parada | neutral | El Festival de la Luz es en diciembre en Chepe. |  | ✨ | San José | ok
 Las fiestas de Zapote | Feria de fin de año con toros a la tica | Noworoczny jarmark z „corridą po kostarykańsku” | neutral | En Zapote hay toros a la tica y chinamos. | «Toros a la tica»: no se mata al toro; los «improvisados» bajan al redondel. | 🎡 | San José | ok
@@ -451,7 +451,7 @@ Stalkear | Espiar los perfiles de alguien | Stalkować | coloquial | Estuve stal
 Pura vida | Todo bien, la vida es buena | Wszystko gra, życie jest piękne | informal | —¿Qué tal el viaje? —Pura vida. | Más que un dicho: es la filosofía y la marca del país. | 🌴 |  | ok
 Más tico que el gallo pinto | Muy costarricense | Bardziej kostarykański się nie da | coloquial | Ese mae es más tico que el gallo pinto. |  | 🍚 |  | ok
 ~ eliminada (ID 341, situación «dichos», marcada «dudoso» en la revisión)
-A cada chancho le llega su sábado | A cada uno le llega su castigo | Każdy w końcu dostanie za swoje | coloquial | Tanto joder a los demás… a cada chancho le llega su sábado. | Antes se mataba el cerdo el sábado para vender el domingo. | 🐖 |  | ok
+A cada chancho le llega su sábado | A cada uno le llega su castigo | Każdy w końcu dostanie za swoje | coloquial | Tanto joder a los demás… a cada chancho le llega su sábado. | Según la explicación popular, antes se mataba el cerdo el sábado para vender la carne el domingo. | 🐖 |  | ok
 Hay más tiempo que vida | No hay prisa | Nie ma pośpiechu | neutral | Tranquila, hay más tiempo que vida. |  | ⏳ |  | ok
 Matar la culebra | Perder el tiempo, holgazanear | Obijać się | coloquial | Ese mae se pasa matando la culebra en el brete. |  | 🐍 |  | ok
 Le patina el coco | Está loco | Ma nierówno pod sufitem | coloquial | A ese mae le patina el coco. | «Coco» = cabeza. | 🥥 |  | ok

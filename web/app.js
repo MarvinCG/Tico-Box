@@ -59,7 +59,13 @@ es: {
  askPh: 'Por ejemplo: ¿cuándo se usa esto? ¿Lo puedo decir en el trabajo?', askSend: 'Enviar pregunta', askSent: 'Pregunta enviada.',
  askNoSync: 'Para preguntar, la app tiene que estar conectada (Progreso › Sincronización).', askWait: 'Esperando respuesta…', myAsks: 'Tus preguntas',
  vTitle: 'Grabaciones del tutor', vAll: 'Descargar todas las grabaciones', vAllSub: 'Para escucharlas sin internet. En este dispositivo: {n} de {t}.',
- e_nosync: 'La app no está conectada.', tutorLink: 'Página del tutor (agregar frases y grabar tu voz):'
+ e_nosync: 'La app no está conectada.',
+ rvTitle: 'Repaso de hoy', rvSub: '{d} para repasar · {n} nuevas', rvStart: 'Empezar repaso', rvMore: 'Seguir repasando', rvClear: '¡Todo al día! Vuelve mañana o explora una situación.',
+ rvNone: 'No hay nada para repasar ahora.', rvNew: 'nueva', rvThink: '¿Qué significa y cuándo se usa? Piénsalo y luego mira la respuesta.', rvShow: 'Mostrar respuesta',
+ rvG0: 'Otra vez', rvG1: 'Bien', rvG2: 'Fácil', rvNow: 'ahora', rv1d: 'mañana', rvNd: 'en {n} días',
+ rvDoneT: '¡Pura vida!', rvDoneSub: 'Repasaste {n} frases. Las que fallaste vuelven pronto.', rvBack: 'Listo',
+ streakL: 'Racha', streakD: 'días', goalL: 'Meta de hoy', more: 'Mostrar más ({n})', oops: 'Algo salió mal al mostrar esta vista. Ya se guardó tu avance.',
+ tagSay: '¿Se dice así en Costa Rica?', tagPl: 'La traducción al polaco no está bien', tagUse: 'No entiendo cuándo se usa', tagAudio: 'El audio no coincide con el texto', tutorLink: 'Página del tutor (agregar frases y grabar tu voz):'
 },
 pl: {
  today: 'Dziś', sit: 'Sytuacje', words: 'Zwroty', me: 'Postępy',
@@ -105,7 +111,13 @@ pl: {
  askPh: 'Na przykład: kiedy się tego używa? Czy mogę tak powiedzieć w pracy?', askSend: 'Wyślij pytanie', askSent: 'Pytanie wysłane.',
  askNoSync: 'Żeby zapytać, aplikacja musi być połączona (Postępy › Synchronizacja).', askWait: 'Czekam na odpowiedź…', myAsks: 'Twoje pytania',
  vTitle: 'Nagrania nauczyciela', vAll: 'Pobierz wszystkie nagrania', vAllSub: 'Żeby słuchać ich bez internetu. Na tym urządzeniu: {n} z {t}.',
- e_nosync: 'Aplikacja nie jest połączona.', tutorLink: 'Strona nauczyciela (dodawanie zwrotów i nagrań):'
+ e_nosync: 'Aplikacja nie jest połączona.',
+ rvTitle: 'Dzisiejsza powtórka', rvSub: '{d} do powtórki · {n} nowych', rvStart: 'Zacznij powtórkę', rvMore: 'Powtarzaj dalej', rvClear: 'Wszystko powtórzone! Wróć jutro albo zajrzyj do jakiejś sytuacji.',
+ rvNone: 'Na razie nie ma nic do powtórki.', rvNew: 'nowe', rvThink: 'Co to znaczy i kiedy się tego używa? Pomyśl, a potem zobacz odpowiedź.', rvShow: 'Pokaż odpowiedź',
+ rvG0: 'Jeszcze raz', rvG1: 'Dobrze', rvG2: 'Łatwe', rvNow: 'teraz', rv1d: 'jutro', rvNd: 'za {n} dni',
+ rvDoneT: '¡Pura vida!', rvDoneSub: 'Powtórzyłaś {n} zwrotów. Te, które sprawiły kłopot, wrócą wkrótce.', rvBack: 'Gotowe',
+ streakL: 'Seria', streakD: 'dni', goalL: 'Dzisiejszy cel', more: 'Pokaż więcej ({n})', oops: 'Coś poszło nie tak przy wyświetlaniu tego widoku. Twoje postępy są zapisane.',
+ tagSay: 'Czy tak się mówi w Kostaryce?', tagPl: 'Tłumaczenie na polski jest złe', tagUse: 'Nie rozumiem, kiedy się tego używa', tagAudio: 'Nagranie nie zgadza się z tekstem', tutorLink: 'Strona nauczyciela (dodawanie zwrotów i nagrań):'
 }
 };
 const t = (k, v) => { let s = (T[S.cfg.ui] || T.es)[k]; if (s == null) s = T.es[k] || k; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
@@ -146,7 +158,7 @@ function refresh() {
   });
 }
 const lines = k => (SITS[k] ? SITS[k].dl : []).map(overlay).filter(l => !isHid(l));
-const save = () => { store.set(S); refresh(); if (window.TBSync) TBSync.soon(4000); };
+const save = () => { store.set(S); refresh(); if (window.TBSync) TBSync.soon(20000); };   // agrupa varios cambios en un solo commit; al salir de la app se sincroniza enseguida
 const V = { tab: 'today', sit: null, sheet: null, q: '' };
 const views = {};   // scroll guardado por vista
 
@@ -161,9 +173,33 @@ const live = () => E.filter(e => e && !isHid(e));
 /* situaciones con algo publicado: frases «ok» o líneas de diálogo que las usan */
 const sitHas = k => !!SITS[k] && (lines(k).length > 0 || live().some(e => e.s === k));
 const sitList = () => SITS.map((s, k) => k).filter(sitHas);
-const known = i => !!(S.cards[i] && S.cards[i].k);
+/* ---- repaso espaciado (cajas tipo Leitner). cards[id] = { k: la marcó «La sé», b: caja 0–6, due: día del próximo repaso, r: repasos, t } */
+const INT = [0, 1, 2, 4, 8, 16, 32], GOAL = 10, SESSION = 10, NEW_MAX = 3;
+const known = i => { const c = S.cards[i]; return !!(c && (c.k || (c.b || 0) >= 3)); };
+const due = () => { const d = today(); return live().filter(e => { const c = S.cards[e.i]; return c && c.due != null && c.due <= d; }); };
+const fresh = () => live().filter(e => { const c = S.cards[e.i]; return !c || (c.due == null && !c.k); });
+function reviewQueue() {
+  const d = today(), dd = due().sort((a, b) => (S.cards[a.i].due - S.cards[b.i].due) || ((S.cards[a.i].b || 0) - (S.cards[b.i].b || 0)));
+  const todayNew = Object.values(S.cards).filter(c => c && c.n1 === d).length;
+  const room = Math.max(0, Math.min(NEW_MAX, SESSION - dd.length, 3 * NEW_MAX - todayNew));
+  /* las nuevas salen de la situación del día primero, luego por ID */
+  const sl = sitList(), sk = sl.length ? sl[d % sl.length] : -1;
+  const nw = fresh().sort((a, b) => ((a.s !== sk) - (b.s !== sk)) || (a.i - b.i)).slice(0, room);
+  return dd.slice(0, SESSION - nw.length).concat(nw).map(e => e.i);
+}
+function grade(i, g) {   // g: 0 otra vez · 1 bien · 2 fácil
+  const d = today(), c = Object.assign({}, S.cards[i] || {}), isNew = c.due == null;
+  c.b = g === 0 ? 0 : Math.min(6, (c.b || 0) + g);
+  c.due = g === 0 ? d : d + Math.max(1, INT[c.b]);
+  c.r = (c.r || 0) + 1; c.l = d; c.t = Date.now(); if (isNew) c.n1 = d;
+  S.cards[i] = c;
+  const l = S.log[d] || (S.log[d] = { v: 0 }); l.r = (l.r || 0) + 1;
+}
+const nextLabel = (i, g) => { const c = S.cards[i] || {}, b = g === 0 ? 0 : Math.min(6, (c.b || 0) + g), n = g === 0 ? 0 : Math.max(1, INT[b]); return n === 0 ? t('rvNow') : n === 1 ? t('rv1d') : t('rvNd', { n }); };
+/* racha: días seguidos con práctica (hoy cuenta si ya practicó; si no, desde ayer) */
+function streak() { const d = today(); let n = 0, k = LG(d).v || LG(d).r ? d : d - 1; while (LG(k).v || LG(k).r) { n++; k--; } return n; }
 /* registro por día: este dispositivo (log) + los demás (ol) */
-function LG(d) { const o = { v: 0 }; const add = l => { if (l) o.v += l.v || 0; }; add(S.log[d]); for (const k in (S.ol || {})) add(S.ol[k][d]); return o; }
+function LG(d) { const o = { v: 0, r: 0 }; const add = l => { if (l) { o.v += l.v || 0; o.r += l.r || 0; } }; add(S.log[d]); for (const k in (S.ol || {})) add(S.ol[k][d]); return o; }
 const ago = ms => { const m = Math.round((Date.now() - ms) / 6e4); return m < 1 ? t('ago_now') : m < 60 ? t('ago_m', { n: m }) : m < 1440 ? t('ago_h', { n: Math.round(m / 60) }) : t('ago_d', { n: Math.round(m / 1440) }); };
 const syncErr = e => esc(T.es['e_' + e] ? t('e_' + e) : e);
 const ICO = {
@@ -235,12 +271,15 @@ function render() {
   const m0 = $('#main'); if (m0) views[m0.dataset.vk] = m0.scrollTop;
   const sh0 = $('#ov .sheet'), shy = sh0 && V.sheet ? sh0.scrollTop : 0;
   document.documentElement.lang = S.cfg.ui;
-  const view = V.tab === 'today' ? vToday() : V.tab === 'sit' ? (V.sit != null ? vSitOne(V.sit) : vSits()) : V.tab === 'words' ? vWords() : vMe();
+  let view, sh;
+  try { view = V.tab === 'today' ? vToday() : V.tab === 'sit' ? (V.sit != null ? vSitOne(V.sit) : vSits()) : V.tab === 'words' ? vWords() : vMe(); }
+  catch (er) { console.warn('vista', er); view = `<div class="card"><div class="fb bad">${t('oops')}</div><button class="btn s sm mt" data-a="tab" data-k="today">${t('today')}</button></div>`; }
+  try { sh = sheetHTML(); } catch (er) { console.warn('hoja', er); V.sheet = null; sh = ''; }
   const nav = TABS.map(k => `<button class="${V.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}">${ICO[k]}<span>${t(k)}</span></button>`).join('');
   const sc = window.TBSync && TBSync.conf(), ss = window.TBSync ? TBSync.state : {};
   const chip = sc ? `<button class="chip sy ${ss.running ? 'spin' : ss.err && ss.err !== 'offline' ? 'err' : ''}" data-a="syncnow" title="${esc(t('syncNow'))}" aria-label="${esc(t('syncNow'))}"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg></button>` : '';
   a.innerHTML = `<div class="top"><h1>Tico Box<small>🇨🇷</small></h1>${chip}</div>
-  <nav>${nav}</nav><main id="main" class="v-${V.tab}" data-vk="${esc(vkey())}"><div class="mw">${view}</div></main>${sheetHTML()}`;
+  <nav>${nav}</nav><main id="main" class="v-${V.tab}" data-vk="${esc(vkey())}"><div class="mw">${view}</div></main>${sh}`;
   const y = views[vkey()]; if (y) { const m1 = $('#main'); if (m1) m1.scrollTop = y; }
   if (shy) { const s1 = $('#ov .sheet'); if (s1) s1.scrollTop = shy; }
 }
@@ -248,9 +287,15 @@ function vToday() {
   const L = live();
   const hero = `<div class="card hero"><h2>${t('today')}</h2><div class="big">${t('hello')}</div><p>${t('heroSub')}</p>${L.length ? `<p style="margin:0"><b>${t('heroStat', { n: L.length, s: sitList().length })}</b></p>` : ''}</div>`;
   if (!L.length) return hero + `<div class="card"><div class="empty"><div style="font-size:42px">📦</div><b>${t('emptyT')}</b><p class="small">${t('emptySub')}</p></div></div>`;
-  const d = today(), e = L[(d * 37) % L.length], sl = sitList(), sk = sl.length ? sl[d % sl.length] : -1, s = SITS[sk];
+  const d = today(), sl = sitList(), sk = sl.length ? sl[d % sl.length] : -1, s = SITS[sk];
+  const voiced = L.filter(hasVoice), pool = voiced.length >= 5 ? voiced : L, e = pool[(d * 37) % pool.length];
+  const q = reviewQueue(), nd = due().length, st = streak(), r = LG(d).r, pct = Math.min(100, Math.round(100 * r / GOAL));
+  const ring = `<div class="ring" style="--p:${pct}"><b>${Math.min(r, 99)}</b><small>/${GOAL}</small></div>`;
+  const rev = `<div class="card rv-cta">${ring}<div class="t"><h2>${t('rvTitle')}</h2>${q.length ? `<p class="small" style="margin:0 0 10px">${t('rvSub', { d: nd, n: q.length - Math.min(nd, q.length) })}</p><button class="btn" data-a="rvstart">▶ ${r ? t('rvMore') : t('rvStart')}</button>` : `<p class="small" style="margin:0">${t('rvClear')}</p>`}</div></div>`;
   const sit = s ? `<div class="card"><h2>${t('sitToday')}</h2><button class="wrow" style="border:0;padding:0" data-a="sitopen" data-s="${sk}"><img src="e/${s.ic}.svg" width="44" height="44" alt=""><div class="t"><b style="font-size:18px">${esc(sTitle(s))}</b><span class="gl">${esc(sOther(s))}</span></div><span class="tag">${t('open')}</span></button></div>` : '';
-  return hero + `<div class="card"><h2>${t('fDay')}</h2>${erow(e)}</div>` + sit;
+  const fday = `<div class="card"><h2>${t('fDay')}</h2><div style="display:flex;align-items:center;gap:10px">${erow(e)}${playBtns(e)}</div></div>`;
+  const hero2 = `<div class="card hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${t('today')}</h2><div class="big">${t('hello')}</div></div><div class="streak" title="${esc(t('streakL'))}">🔥 <b>${st}</b><small>${t('streakD', { n: st })}</small></div></div><p style="margin:6px 0 0">${t('heroSub')}</p></div>`;
+  return hero2 + rev + fday + sit;
 }
 const erow = e => `<button class="wrow" data-a="entry" data-i="${e.i}">${picHTML(e, 'sm')}<div class="t"><b class="tico">${esc(e.tx)}</b><span class="gl neu">${esc(S.cfg.ui === 'pl' && e.pl ? e.pl : e.ne)}${regChip(e)}</span></div>${hasVoice(e) ? '<span class="bdg">🎙️</span>' : ''}${known(e.i) ? `<span class="tag m">✓ ${t('knownTag')}</span>` : e.du ? '<span class="tag du">❓</span>' : ''}</button>`;
 function vSits() {
@@ -258,8 +303,8 @@ function vSits() {
   if (!sl.length) return `<div class="card"><h2>${t('sit')}</h2><div class="empty">${t('noSit')}</div></div>`;
   const L = live();
   return `<div class="card"><h2>${t('sit')}</h2><p style="margin:0">${t('sitIntro')}</p></div>` + sl.map(k => {
-    const s = SITS[k], n = L.filter(e => e.s === k).length;
-    return `<button class="ucard" data-a="sit" data-s="${k}"><img src="e/${s.ic}.svg" alt=""><div class="t"><b>${esc(sTitle(s))}</b><small>${esc(sOther(s))} · ${n}</small></div></button>`;
+    const s = SITS[k], es = L.filter(e => e.s === k), n = es.length, kn = es.filter(e => known(e.i)).length, nv = es.filter(hasVoice).length, pc = n ? Math.round(100 * kn / n) : 0;
+    return `<button class="ucard" data-a="sit" data-s="${k}"><img src="e/${s.ic}.svg" alt=""><div class="t"><b>${esc(sTitle(s))}</b><small>${esc(sOther(s))} · ${n}${nv ? ` · 🎙️ ${nv}` : ''}</small><div class="bar sm mt"><i style="width:${pc}%"></i></div></div><span class="pct">${pc}%</span></button>`;
   }).join('');
 }
 function vSitOne(k) {
@@ -279,7 +324,8 @@ function wresHTML() {
   const q = fold(V.q.trim());
   const r = q ? L.filter(e => [e.tx, e.ne, e.pl, e.ej].some(x => fold(x).includes(q))) : L;
   const hw = E.filter(e => e && isHid(e) && !isDel(e));
-  return `<div class="card mt">${r.length ? r.slice(0, 120).map(erow).join('') : `<div class="empty">${t('noResults')}</div>`}</div>` +
+  const lim = V.wn || 60;
+  return `<div class="card mt">${r.length ? r.slice(0, lim).map(erow).join('') + (r.length > lim ? `<button class="btn s sm mt" data-a="wmore">${t('more', { n: r.length - lim })}</button>` : '') : `<div class="empty">${t('noResults')}</div>`}</div>` +
     (hw.length && !q ? `<div class="card"><h2>🚫 ${t('hidden')} (${hw.length})</h2><p class="small" style="margin:0 0 6px">${t('hiddenSub')}</p>${hw.map(e => `<div class="wrow">${picHTML(e, 'sm')}<div class="t"><b class="tico">${esc(e.tx)}</b><span class="gl">${esc(e.ne)}</span></div><button class="btn s sm" style="width:auto" data-a="hide" data-i="${e.i}">↩️ ${t('unhide')}</button></div>`).join('')}</div>` : '');
 }
 function vMe() {
@@ -333,6 +379,7 @@ function installCard() {
   return `<div class="card"><h2>📲 ${t('inst')}</h2><p class="small" style="margin:0 0 10px">${t('instSub')}</p>${instEv ? `<button class="btn sm" data-a="install">${t('instBtn')}</button>` : `<div class="fb warn small">${how}</div>`}${ios2}</div>`;
 }
 
+function autoSay() { const s = V.sheet; if (!s || s.k !== 'rev' || s.end) return; const e = E[s.q[s.n]]; if (e && hasVoice(e)) setTimeout(() => { if (V.sheet === s && !s.shown) Voice.say(e); }, 250); }
 /* ------------------------------------------------------------ diálogo: solo las líneas grabadas, una tras otra */
 let dRun = 0;
 async function playDial(k) {
@@ -364,6 +411,23 @@ function sheetHTML() {
     <div class="btns two mt2"><button class="btn s sm" data-a="ask" data-i="${e.i}">💬 ${t('askBtn')}</button><button class="btn s sm" data-a="edit" data-i="${e.i}">✏️ ${t('edit')}</button></div>
     <div class="btns two mt"><button class="btn g sm" data-a="hide" data-i="${e.i}">${isHid(e) ? '↩️ ' + t('unhide') : '🚫 ' + t('hide')}</button><button class="btn g sm" data-a="delw" data-i="${e.i}">${s.dq ? '⚠️ ' + t('delQ') : '🗑 ' + t('del')}</button></div>
     ${s.dq ? `<div class="small center mt">${t('delSub')}</div>` : ''}`;
+  } else if (s.k === 'rev') {
+    if (s.end) {
+      const st = streak();
+      b = `<div class="center rv-end"><div style="font-size:56px">🎉</div><h3>${t('rvDoneT')}</h3><p class="gl">${t('rvDoneSub', { n: s.done })}</p>
+      <div class="stats mt"><div class="stat"><b>🔥 ${st}</b><span>${t('streakL')}</span></div><div class="stat"><b>${LG(today()).r}/${GOAL}</b><span>${t('goalL')}</span></div></div>
+      <button class="btn mt2" data-a="close">${t('rvBack')}</button></div>`;
+    } else {
+      const e = E[s.q[s.n]]; if (!e) { s.n++; return sheetHTML(); }
+      const pct = Math.round(100 * Math.min(s.done, s.tot) / Math.max(1, s.tot)), isNew = !S.cards[e.i] || S.cards[e.i].due == null;
+      b = `<div class="rv-top"><div class="bar"><i style="width:${pct}%"></i></div><span class="small">${Math.min(s.done, s.tot)}/${s.tot}</span><button class="rv-x" data-a="close" aria-label="${esc(t('close'))}">✕</button></div>
+      <div class="center rv-card">${isNew ? `<span class="tag m">✨ ${t('rvNew')}</span>` : ''}${picHTML(e, 'lg')}
+      <div class="tico mt" style="font-size:30px">${esc(e.tx)}</div><div class="mt">${regChip(e)}</div>
+      <div class="mt" style="display:flex;gap:12px;justify-content:center">${hasVoice(e) ? playBtns(e, true) : voiceTag()}</div>
+      ${s.shown ? `<div class="rv-ans"><div class="fld"><small>${t('fNeu')}</small><div>${esc(e.ne)}</div></div>${e.pl ? `<div class="fld"><small>${t('fPl')}</small><div>${esc(e.pl)}</div></div>` : ''}${e.ej ? `<div class="fld"><small>${t('fEj')}</small><div>${esc(e.ej)}</div></div>` : ''}${e.nc ? `<div class="fld"><small>${t('fNote')}</small><div>${esc(e.nc)}</div></div>` : ''}</div>
+        <div class="rv-btns mt2">${[0, 1, 2].map(g => `<button class="btn ${g === 0 ? 'bad' : g === 1 ? '' : 's'}" data-a="rvgrade" data-g="${g}">${t('rvG' + g)}<small>${nextLabel(e.i, g)}</small></button>`).join('')}</div>`
+      : `<p class="gl mt">${t('rvThink')}</p><button class="btn mt" data-a="rvshow">${t('rvShow')}</button>`}</div>`;
+    }
   } else if (s.k === 'edit') {
     const e = E[s.i]; if (!e) { V.sheet = null; return ''; }
     const f = s.f || (s.f = { pl: e.pl || '', ne: e.ne || '', nc: e.nc || '' });
@@ -377,7 +441,8 @@ function sheetHTML() {
     const e = E[s.i]; if (!e) { V.sheet = null; return ''; }
     const on = window.TBSync && TBSync.conf();
     b = `<h3>💬 ${t('askBtn')}</h3><div class="tico" style="font-size:20px">${esc(e.tx)}</div><p class="gl small">${t('askSub')}</p>
-    ${on ? `<textarea class="field" id="askq" rows="4" placeholder="${esc(t('askPh'))}">${esc(s.q || '')}</textarea>${s.err ? `<div class="fb bad mt small">${syncErr(s.err)}</div>` : ''}
+    ${on ? `<div class="chips">${['tagSay', 'tagPl', 'tagUse', 'tagAudio'].map(k => `<button class="chipq ${s.tag === k ? 'on' : ''}" data-a="asktag" data-v="${k}">${t(k)}</button>`).join('')}</div>
+    <textarea class="field mt" id="askq" rows="4" placeholder="${esc(t('askPh'))}">${esc(s.q || '')}</textarea>${s.err ? `<div class="fb bad mt small">${syncErr(s.err)}</div>` : ''}
     <div class="btns two mt"><button class="btn sm" data-a="asksend" id="asksend">${t('askSend')}</button><button class="btn g sm" data-a="entry" data-i="${e.i}">${t('cancel')}</button></div>` : `<div class="fb warn small">${t('askNoSync')}</div><button class="btn g sm mt" data-a="entry" data-i="${e.i}">${t('cancel')}</button>`}`;
   } else if (s.k === 'welcome') {
     b = `<div class="center"><div style="font-size:46px">🇨🇷</div><h3>Tico Box</h3><p class="gl">${T.es.wTxt}<br>${T.pl.wTxt}</p></div>
@@ -398,7 +463,7 @@ function sheetHTML() {
   } else if (s.k === 'import') {
     b = `<h3>${t('import')}</h3><textarea class="field mt" id="imp" placeholder="${esc(t('importPh'))}"></textarea><button class="btn mt" data-a="importgo">${t('importGo')}</button>`;
   }
-  const dismiss = s.k === 'welcome' ? '' : 'data-a="close"';
+  const dismiss = s.k === 'welcome' || s.k === 'rev' ? '' : 'data-a="close"';
   return `<div class="ov" ${dismiss} id="ov"><div class="sheet" data-stop="1"><div class="grab"></div>${b}${s.k === 'entry' || s.k === 'import' ? `<button class="btn g sm mt2" data-a="close">${t('close')}</button>` : ''}</div></div>`;
 }
 
@@ -408,7 +473,15 @@ const A = {
   sit: d => { V.sit = Number(d.s); views[vkey()] = 0; render(); },
   sitback: () => { stopDial(); V.sit = null; render(); },
   entry: d => { const i = Number(d.i); if (!V.sheet || V.sheet.k !== 'entry' || V.sheet.i !== i) Voice.stop(); V.sheet = { k: 'entry', i }; const day = today(), l = S.log[day] || (S.log[day] = { v: 0 }); l.v = (l.v || 0) + 1; save(); render(); },
-  known: d => { const i = Number(d.i); S.cards[i] = { k: known(i) ? 0 : 1, t: Date.now() }; save(); render(); },
+  known: d => { const i = Number(d.i), c = Object.assign({}, S.cards[i] || {}); if (known(i)) { c.k = 0; c.b = Math.min(c.b || 0, 2); } else { c.k = 1; c.b = Math.max(c.b || 0, 3); c.due = today() + INT[c.b]; } c.t = Date.now(); S.cards[i] = c; save(); render(); },
+  rvstart: () => { const q = reviewQueue(); if (!q.length) { toast(t('rvNone')); return; } stopDial(); V.sheet = { k: 'rev', q, n: 0, shown: false, done: 0, tot: q.length }; render(); autoSay(); },
+  rvshow: () => { const s = V.sheet; if (!s || s.k !== 'rev') return; s.shown = true; render(); },
+  rvgrade: d => {
+    const s = V.sheet; if (!s || s.k !== 'rev') return; const i = s.q[s.n], g = Number(d.g);
+    grade(i, g); if (g === 0) s.q.push(i); else s.done++;
+    s.n++; s.shown = false; save();
+    if (s.n >= s.q.length || s.n > 40) { s.end = true; Voice.stop(); } render(); if (!s.end) autoSay();
+  },
   close: () => { Voice.stop(); V.sheet = null; render(); },
   cfg: d => { if (d.k !== 'ui') return; S.cfg.ui = d.v === 'pl' ? 'pl' : 'es'; S.cfgT = Date.now(); save(); render(); },
   sitopen: d => { V.tab = 'sit'; V.sit = Number(d.s); V.sheet = null; views[vkey()] = 0; render(); },
@@ -421,6 +494,7 @@ const A = {
   },
   reset: () => { V.sheet = { k: 'reset' }; render(); },
   resetgo: () => { const ui = S.cfg.ui, dev = S.dev; S = blank(); S.cfg.ui = ui; S.cfg.ok = true; S.dev = dev; S.resetAt = Date.now(); save(); V.sheet = null; render(); },
+  wmore: () => { V.wn = (V.wn || 60) + 120; const r = $('#wres'); if (r) r.innerHTML = wresHTML(); },
   play: d => { const x = byKey(d.k); if (x) Voice.say(x, !!d.s); },
   dial: d => { playDial(Number(d.s)); },
   edit: d => { V.sheet = { k: 'edit', i: Number(d.i) }; render(); },
@@ -445,9 +519,11 @@ const A = {
     V.sheet = null; save(); render(); toast(t('delToast'));
   },
   ask: d => { V.sheet = { k: 'ask', i: Number(d.i) }; render(); const q = $('#askq'); if (q) q.focus(); },
+  asktag: d => { const s = V.sheet; if (!s) return; s.q = (($('#askq') || {}).value || ''); s.tag = s.tag === d.v ? '' : d.v; render(); },
   askopen: d => { const e = byKey(d.k); if (e && e.i != null) { V.sheet = { k: 'entry', i: e.i }; render(); } },
   asksend: async () => {
-    const s = V.sheet, e = s && E[s.i]; if (!e) return; const q = (($('#askq') || {}).value || '').trim(); if (!q) return;
+    const s = V.sheet, e = s && E[s.i]; if (!e) return; let q = (($('#askq') || {}).value || '').trim(); if (!q && !s.tag) return;
+    if (s.tag) q = T.es[s.tag] + (q ? ' — ' + q : '');
     const b = $('#asksend'); if (b) { b.disabled = true; b.textContent = t('syncing'); }
     try { await TBSync.ask(e.vk, q, deviceName()); V.sheet = { k: 'entry', i: e.i }; render(); toast(t('askSent')); }
     catch (er) { s.err = er.message; s.q = q; render(); }
@@ -490,7 +566,7 @@ function boot() {
     if (a.classList.contains('ov') && ev.target.closest('[data-stop]')) return;
     const f = A[a.dataset.a]; if (f) f(a.dataset, a);
   });
-  app.addEventListener('input', ev => { if (ev.target.id === 'q') { V.q = ev.target.value; const r = $('#wres'); if (r) r.innerHTML = wresHTML(); } });
+  app.addEventListener('input', ev => { if (ev.target.id === 'q') { V.q = ev.target.value; V.wn = 60; const r = $('#wres'); if (r) r.innerHTML = wresHTML(); } });
   /* teclado y mouse (Samsung DeX, tablets con teclado, PC) */
   document.addEventListener('keydown', ev => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -526,6 +602,6 @@ function boot() {
 }
 let lastCustom = '', lastAsks = '';
 function deviceName() { const u = navigator.userAgent; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'web'; }
-window.__tb = { S: () => S, LG, V, A, E: () => E, SITS, byKey, hasVoice, ASKS: () => ASKS, render, T, bgRender };   // para las pruebas
+window.__tb = { S: () => S, LG, reviewQueue, grade, streak, V, A, E: () => E, SITS, byKey, hasVoice, ASKS: () => ASKS, render, T, bgRender };   // para las pruebas
 boot();
 })();

@@ -261,11 +261,11 @@ function serialHTML() {
 /* ================================================================ 📚 Frases */
 const WF = { kind: 'e', filter: 'all', q: '', cur: null };
 let delQ = null, EDT = null, PPREV = null;
-const FILTERS = [['all', 'Todas'], ['novoice', 'Sin voz'], ['old', 'Desactualizada'], ['nophoto', 'Sin foto'], ['hidden', 'Ocultas'], ['plrev', 'Polaco por revisar']];
+const FILTERS = [['all', 'Todas'], ['novoice', 'Sin voz'], ['old', 'Desactualizada'], ['nophoto', 'Sin foto'], ['hidden', 'Ocultas'], ['plrev', 'Polaco por revisar'], ['sedit', 'Corregidas por ella'], ['asked', 'Con preguntas']];
 function wList() {
   const q = norm(WF.q), f = WF.filter;
   return items().filter(x => x.kind === WF.kind || (WF.kind === 'e' && x.kind === 't')).filter(x => (!q || norm(x.tx + ' ' + x.ne + ' ' + x.pl).includes(q)) &&
-    (f === 'all' ? true : f === 'novoice' ? vState(x) === 'none' : f === 'old' ? vState(x) === 'old' : f === 'nophoto' ? (x.kind !== 'd' && !II[x.key]) : f === 'hidden' ? isHid(x.key) : f === 'plrev' ? plRev(x) : true));
+    (f === 'all' ? true : f === 'novoice' ? vState(x) === 'none' : f === 'old' ? vState(x) === 'old' : f === 'nophoto' ? (x.kind !== 'd' && !II[x.key]) : f === 'hidden' ? isHid(x.key) : f === 'plrev' ? plRev(x) : f === 'sedit' ? x.ed === 's' : f === 'asked' ? QS.some(q => q.k === x.key) : true));
 }
 function picOf(x) {
   if (PPREV && WF.cur === x.key) return `<div class="pic md photo"><img src="${PPREV.url}" alt=""></div>`;

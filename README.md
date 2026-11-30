@@ -18,6 +18,13 @@ Web: **https://marvincg.github.io/Tico-Box/**
 
 Funciona sin internet después de abrirla una vez.
 
+### Cómo estudia ella
+
+- **Hoy:** racha de días seguidos 🔥, anillo de la meta diaria (10 frases vistas o repasadas), *Repaso de hoy*, frase del día (prefiere las que tienen tu voz) y situación del día.
+- **Repaso espaciado:** ficha con el texto tico y tu voz → «Mostrar respuesta» → **Otra vez · Bien · Fácil**. Cajas de 0 a 6 con intervalos de 0, 1, 2, 4, 8, 16 y 32 días; «Otra vez» devuelve la frase al final de la sesión. Cada sesión trae primero lo vencido y como máximo 3 frases nuevas (9 por día), empezando por la situación del día. «La sé» manda la frase a la caja 3.
+- **Situaciones:** cada una muestra su barra de avance, el % que ya sabe y cuántas frases tienen tu voz.
+- **Pregunta al tutor:** motivos rápidos (*¿Así se dice en Costa Rica?*, *el polaco no calza*, *¿cuándo se usa?*, *el audio no coincide*) que llegan como etiqueta en la pregunta.
+
 ---
 
 ## Configuración (una sola vez)
@@ -44,7 +51,7 @@ El progreso se guarda en el repositorio **privado** `MarvinCG/tico-box-data` con
    - En iPad / iPhone la app instalada en la pantalla de inicio guarda sus datos aparte: allí debe pegar el mismo enlace en **Progreso → Sincronización → Configurar**.
 4. Para conectar otro dispositivo propio: **Conectar este dispositivo** (con el token o pegando un enlace/código).
 
-La app sincroniza al abrir, al cambiar de app, cada 4 minutos, unos segundos después de cada cambio y con el botón ⟳ de arriba.
+La app sincroniza al abrir, al cambiar de app, cada 4 minutos, 20 segundos después del último cambio (agrupa varios cambios en un solo commit) y con el botón ⟳ de arriba.
 
 **Reglas de fusión** (`web/sync.js`, función `merge`):
 
@@ -66,7 +73,7 @@ La app sincroniza al abrir, al cambiar de app, cada 4 minutos, unos segundos des
 |---|---|
 | ➕ Agregar | texto tico, neutro, polaco (opcional), registro, situación, ejemplo, nota y foto de la galería. El emoji se asigna solo. «Revisar» usa [LanguageTool](https://dev.languagetool.org/public-http-api) en español y oculta las alertas de las palabras de la **lista tica** (todas las frases aprobadas + las que agregas o marcas con «Es tico, permitir»). |
 | 🎙️ Grabar en serie | recorre lo que no tiene tu voz o quedó desactualizado, filtrado por situación: ver → grabar → escuchar → guardar o repetir → siguiente. Contador «X de Y grabadas». La subida va en cola, en segundo plano y con reintentos. Teclado: Espacio, Enter, P, →. |
-| 📚 Frases | filtros *sin voz · desactualizada · sin foto · ocultas · polaco por revisar*; por frase o línea de diálogo: editar, grabar, foto, ocultar y eliminar definitivamente. |
+| 📚 Frases | filtros *sin voz · desactualizada · sin foto · ocultas · polaco por revisar · corregidas por ella · con preguntas*; por frase o línea de diálogo: editar, grabar, foto, ocultar y eliminar definitivamente. |
 | 💬 Preguntas | la bandeja de «Pregunta al tutor»; tu respuesta le aparece a ella en la ficha y en Progreso. |
 
 Grabación: [MediaRecorder](https://developer.mozilla.org/es/docs/Web/API/MediaRecorder) → recorte de silencios y normalización → MP3 de 24 kHz y 48 kbps con [lamejs](https://github.com/zhuker/lamejs) (LGPL). Fotos: JPEG, lado mayor 720 px, calidad 0.82. Cada grabación guarda el texto que se grabó: si el texto cambia, la app la ignora y la frase queda «desactualizada» hasta que la grabes de nuevo.
