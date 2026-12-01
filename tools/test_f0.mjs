@@ -54,11 +54,11 @@ const txt = (p, s) => p.evaluate(s => [...document.querySelectorAll(s)].map(e =>
   const { ctx, p } = await device('carga', { width: 412, height: 860 }, { empty: true });
   ok(await p.isVisible('[data-a="lang"][data-v="es"]'), 'bienvenida con elección de idioma');
   await p.click('[data-a="lang"][data-v="es"]');
-  ok(JSON.stringify(await txt(p, 'nav button span')) === JSON.stringify(['Hoy', 'Situaciones', 'Frases', 'Progreso']), 'navegación en español');
+  ok(JSON.stringify(await txt(p, 'nav button span')) === JSON.stringify(['Hoy', 'Situaciones', 'Favoritas', 'Frases', 'Progreso']), 'navegación en español');
   ok((await p.textContent('main')).includes('Todavía no hay frases'), 'sin contenido: mensaje de vacío');
   await p.screenshot({ path: join(ROOT, 'shots/f0_hoy_es.png') });
   await p.click('[data-a="tab"][data-k="me"]'); await p.click('[data-a="cfg"][data-k="ui"][data-v="pl"]');
-  ok(JSON.stringify(await txt(p, 'nav button span')) === JSON.stringify(['Dziś', 'Sytuacje', 'Zwroty', 'Postępy']), 'navegación en polaco');
+  ok(JSON.stringify(await txt(p, 'nav button span')) === JSON.stringify(['Dziś', 'Sytuacje', 'Ulubione', 'Zwroty', 'Postępy']), 'navegación en polaco');
   ok(await p.evaluate(() => document.documentElement.lang) === 'pl', 'lang="pl" en el documento');
   await p.reload(); await p.waitForTimeout(200);
   ok(!(await p.isVisible('[data-a="lang"]')) && (await txt(p, 'nav button span'))[0] === 'Dziś', 'el idioma se conserva al recargar');

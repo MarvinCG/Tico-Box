@@ -95,13 +95,14 @@ function merge(local, remote) {
   for (const dev in logs) { if (dev === S.dev) S.log = mergeLog(S.log, logs[dev]); else S.ol[dev] = mergeLog(S.ol[dev], logs[dev]); }
   S.hid = lastWins(S.hid, remote.hid);
   S.ed = lastWins(S.ed, remote.ed);
+  S.fav = lastWins(S.fav, remote.fav);
   S.devs = Object.assign({}, remote.devs || {}, S.devs || {});
   return S;
 }
 function toRemote(S) {
   const cfg = {}; SYNC_CFG.forEach(k => { cfg[k] = S.cfg[k]; });
   const logs = Object.assign({}, S.ol || {}); logs[S.dev] = S.log || {};
-  return { v: 1, cards: S.cards || {}, cfg, cfgT: S.cfgT || 0, logs, devs: S.devs || {}, resetAt: S.resetAt || 0, hid: S.hid || {}, ed: S.ed || {} };
+  return { v: 1, cards: S.cards || {}, cfg, cfgT: S.cfgT || 0, logs, devs: S.devs || {}, resetAt: S.resetAt || 0, hid: S.hid || {}, ed: S.ed || {}, fav: S.fav || {} };
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 

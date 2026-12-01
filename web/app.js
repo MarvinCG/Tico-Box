@@ -33,7 +33,11 @@ es: {
  copied: 'Copiado', about: 'Acerca de',
  aboutTxt: 'Tico Box: el español de Costa Rica para hablantes de polaco. La única voz de la app es la del tutor, grabada por él; no hay voz sintética. Imágenes: Twemoji, © Twitter, Inc. y colaboradores, CC-BY 4.0. Contenido: {s} situaciones, {n} frases. Funciona sin internet.',
  welcome: 'Bienvenida a Tico Box', wTxt: 'Elige el idioma de la app. Puedes cambiarlo después.',
- keys: 'Teclado: 1–4 cambiar de pestaña · Esc volver',
+ keys: 'Teclado: 1–5 cambiar de pestaña · Esc volver',
+ fav: 'Favoritas', favSub: 'Tus frases guardadas, aparte de las demás, para repasarlas sin buscarlas.', favOn: 'Guardar en favoritas', favOff: 'Quitar de favoritas',
+ favEmptyT: 'Todavía no tienes favoritas', favEmptySub: 'Toca la estrella ☆ en cualquier ficha (o durante el repaso) y la frase aparece aquí.', favGo: 'Ir a Frases',
+ favRevT: 'Repasar favoritas', favRevSub: '{n} favoritas · {d} por repasar', favRev: 'Repasar favoritas', favSearch: 'Buscar en favoritas…',
+ favAdded: '★ Guardada en favoritas', favRemoved: 'Quitada de favoritas',
  instIOS2: 'En iPad / iPhone, la app instalada guarda sus datos aparte: ábrela, ve a Progreso › Sincronización › Configurar y pega el mismo enlace que te mandaron.',
  known: 'La sé', knownOn: 'Ya la sé', knownHint: 'Márcala cuando la entiendas y la puedas usar.', knownTag: 'la sé',
  stats: 'Tu avance', sKnown: 'Frases aprendidas', sToday: 'Fichas vistas hoy', sDays: 'Días con práctica (7 d)',
@@ -85,7 +89,11 @@ pl: {
  copied: 'Skopiowano', about: 'O aplikacji',
  aboutTxt: 'Tico Box: hiszpański z Kostaryki dla osób mówiących po polsku. Jedyny głos w aplikacji to głos nauczyciela, nagrany przez niego; nie ma głosu syntetycznego. Obrazki: Twemoji, © Twitter, Inc. i współtwórcy, CC-BY 4.0. Treść: {s} sytuacji, {n} zwrotów. Działa bez internetu.',
  welcome: 'Witaj w Tico Box', wTxt: 'Wybierz język aplikacji. Możesz go później zmienić.',
- keys: 'Klawiatura: 1–4 zmiana zakładki · Esc wstecz',
+ keys: 'Klawiatura: 1–5 zmiana zakładki · Esc wstecz',
+ fav: 'Ulubione', favSub: 'Twoje zapisane zwroty, osobno od reszty, żeby powtarzać je bez szukania.', favOn: 'Dodaj do ulubionych', favOff: 'Usuń z ulubionych',
+ favEmptyT: 'Nie masz jeszcze ulubionych', favEmptySub: 'Dotknij gwiazdki ☆ na dowolnej fiszce (albo podczas powtórki), a zwrot pojawi się tutaj.', favGo: 'Przejdź do Zwrotów',
+ favRevT: 'Powtórz ulubione', favRevSub: '{n} ulubionych · {d} do powtórki', favRev: 'Powtórz ulubione', favSearch: 'Szukaj w ulubionych…',
+ favAdded: '★ Dodano do ulubionych', favRemoved: 'Usunięto z ulubionych',
  instIOS2: 'Na iPadzie / iPhonie zainstalowana aplikacja ma osobne dane: otwórz ją, przejdź do Postępy › Synchronizacja › Skonfiguruj i wklej ten sam link, który dostałaś.',
  known: 'Umiem', knownOn: 'Już umiem', knownHint: 'Zaznacz, kiedy rozumiesz zwrot i umiesz go użyć.', knownTag: 'umiem',
  stats: 'Twoje postępy', sKnown: 'Opanowane zwroty', sToday: 'Fiszki obejrzane dziś', sDays: 'Dni nauki (7 dni)',
@@ -125,7 +133,7 @@ const t = (k, v) => { let s = (T[S.cfg.ui] || T.es)[k]; if (s == null) s = T.es[
 /* ------------------------------------------------------------ estado */
 const KEY = 'ticobox.v1';
 const newDev = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const blank = () => ({ v: 1, dev: newDev(), cards: {}, log: {}, ol: {}, hid: {}, ed: {}, devs: {}, cfgT: 0, resetAt: 0, cfg: { ui: 'es', ok: false } });
+const blank = () => ({ v: 1, dev: newDev(), cards: {}, log: {}, ol: {}, hid: {}, ed: {}, fav: {}, devs: {}, cfgT: 0, resetAt: 0, cfg: { ui: 'es', ok: false } });
 const store = {
   get() { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return null; },
   set(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -133,7 +141,7 @@ const store = {
 function norm(o) {
   const b = blank(); if (!o || typeof o !== 'object') return b;
   const r = Object.assign(b, o); r.cfg = Object.assign(blank().cfg, o.cfg || {}); if (r.cfg.ui !== 'pl') r.cfg.ui = 'es'; delete r.cfg.hideV;
-  ['cards', 'log', 'ol', 'hid', 'ed', 'devs'].forEach(k => { r[k] = (o[k] && typeof o[k] === 'object') ? o[k] : {}; });
+  ['cards', 'log', 'ol', 'hid', 'ed', 'fav', 'devs'].forEach(k => { r[k] = (o[k] && typeof o[k] === 'object') ? o[k] : {}; });
   if (!r.dev) r.dev = newDev();
   return r;
 }
@@ -170,6 +178,10 @@ const regChip = e => e.r ? `<em class="rg ${e.r}">${t('r_' + e.r)}</em>` : '';
 function isHid(e) { const h = S.hid[e.vk]; return !!(h && h.h); }
 function isDel(e) { const h = S.hid[e.vk]; return !!(h && h.h && h.x); }
 const live = () => E.filter(e => e && !isHid(e));
+/* favoritas: fav[vk] = { f: true/false, t } — por clave, gana el último cambio (como hid) */
+const isFav = e => { const f = e && S.fav[e.vk]; return !!(f && f.f); };
+const favs = () => live().filter(isFav).sort((a, b) => (S.fav[b.vk].t || 0) - (S.fav[a.vk].t || 0));
+const starBtn = (e, cls) => `<button class="star ${isFav(e) ? 'on' : ''} ${cls || ''}" data-a="fav" data-i="${e.i}" aria-pressed="${isFav(e)}" aria-label="${esc(isFav(e) ? t('favOff') : t('favOn'))}" title="${esc(isFav(e) ? t('favOff') : t('favOn'))}">${isFav(e) ? '★' : '☆'}</button>`;
 /* situaciones con algo publicado: frases «ok» o líneas de diálogo que las usan */
 const sitHas = k => !!SITS[k] && (lines(k).length > 0 || live().some(e => e.s === k));
 const sitList = () => SITS.map((s, k) => k).filter(sitHas);
@@ -205,10 +217,11 @@ const syncErr = e => esc(T.es['e_' + e] ? t('e_' + e) : e);
 const ICO = {
   today: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   sit: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>',
+  fav: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
   words: '<svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6M20 4v14h-6"/></svg>',
   me: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
 };
-const TABS = ['today', 'sit', 'words', 'me'];
+const TABS = ['today', 'sit', 'fav', 'words', 'me'];
 function picHTML(e, cls) {
   cls = cls || '';
   const ph = window.TBSync && TBSync.img.url(e.vk); if (ph) return `<div class="pic photo ${cls}"><img src="${ph}" alt=""></div>`;
@@ -272,7 +285,7 @@ function render() {
   const sh0 = $('#ov .sheet'), shy = sh0 && V.sheet ? sh0.scrollTop : 0;
   document.documentElement.lang = S.cfg.ui;
   let view, sh;
-  try { view = V.tab === 'today' ? vToday() : V.tab === 'sit' ? (V.sit != null ? vSitOne(V.sit) : vSits()) : V.tab === 'words' ? vWords() : vMe(); }
+  try { view = V.tab === 'today' ? vToday() : V.tab === 'sit' ? (V.sit != null ? vSitOne(V.sit) : vSits()) : V.tab === 'words' ? vWords() : V.tab === 'fav' ? vFav() : vMe(); }
   catch (er) { console.warn('vista', er); view = `<div class="card"><div class="fb bad">${t('oops')}</div><button class="btn s sm mt" data-a="tab" data-k="today">${t('today')}</button></div>`; }
   try { sh = sheetHTML(); } catch (er) { console.warn('hoja', er); V.sheet = null; sh = ''; }
   const nav = TABS.map(k => `<button class="${V.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}">${ICO[k]}<span>${t(k)}</span></button>`).join('');
@@ -297,7 +310,7 @@ function vToday() {
   const hero2 = `<div class="card hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${t('today')}</h2><div class="big">${t('hello')}</div></div><div class="streak" title="${esc(t('streakL'))}">🔥 <b>${st}</b><small>${t('streakD', { n: st })}</small></div></div><p style="margin:6px 0 0">${t('heroSub')}</p></div>`;
   return hero2 + rev + fday + sit;
 }
-const erow = e => `<button class="wrow" data-a="entry" data-i="${e.i}">${picHTML(e, 'sm')}<div class="t"><b class="tico">${esc(e.tx)}</b><span class="gl neu">${esc(S.cfg.ui === 'pl' && e.pl ? e.pl : e.ne)}${regChip(e)}</span></div>${hasVoice(e) ? '<span class="bdg">🎙️</span>' : ''}${known(e.i) ? `<span class="tag m">✓ ${t('knownTag')}</span>` : e.du ? '<span class="tag du">❓</span>' : ''}</button>`;
+const erow = e => `<button class="wrow" data-a="entry" data-i="${e.i}">${picHTML(e, 'sm')}<div class="t"><b class="tico">${esc(e.tx)}</b><span class="gl neu">${esc(S.cfg.ui === 'pl' && e.pl ? e.pl : e.ne)}${regChip(e)}</span></div>${isFav(e) ? '<span class="bdg fv">★</span>' : ''}${hasVoice(e) ? '<span class="bdg">🎙️</span>' : ''}${known(e.i) ? `<span class="tag m">✓ ${t('knownTag')}</span>` : e.du ? '<span class="tag du">❓</span>' : ''}</button>`;
 function vSits() {
   const sl = sitList();
   if (!sl.length) return `<div class="card"><h2>${t('sit')}</h2><div class="empty">${t('noSit')}</div></div>`;
@@ -315,6 +328,16 @@ function vSitOne(k) {
   return `<button class="back" data-a="sitback">${t('back')}</button><div class="card"><div class="wrow" style="border:0;padding:0"><img src="e/${s.ic}.svg" width="46" height="46" alt=""><div class="t"><b style="font-size:20px">${esc(sTitle(s))}</b><span class="gl">${esc(sOther(s))}</span></div></div>${sDesc(s) ? `<p class="desc">${esc(sDesc(s))}</p>` : ''}</div>
   ${dl}${es.length ? `<div class="card"><h2>${t('phrases')} (${es.length})</h2>${es.map(erow).join('')}</div>` : ''}`;
 }
+function vFav() {
+  const F = favs(), q = fold((V.fq || '').trim());
+  const head = `<div class="card fav-hd"><h2>⭐ ${t('fav')}</h2><p style="margin:0">${t('favSub')}</p></div>`;
+  if (!F.length) return head + `<div class="card"><div class="empty"><div style="font-size:42px">☆</div><b>${t('favEmptyT')}</b><p class="small">${t('favEmptySub')}</p><button class="btn s sm mt" data-a="tab" data-k="words" style="max-width:240px">${t('favGo')}</button></div></div>`;
+  const nd = F.filter(e => { const c = S.cards[e.i]; return !c || c.due == null || c.due <= today(); }).length;
+  const rev = `<div class="card rv-cta"><div class="ring fv" style="--p:${Math.round(100 * (F.length - nd) / F.length)}"><b>${F.length}</b><small>★</small></div><div class="t"><h2>${t('favRevT')}</h2><p class="small" style="margin:0 0 10px">${t('favRevSub', { n: F.length, d: nd })}</p><button class="btn" data-a="favrev">▶ ${t('favRev')}</button></div></div>`;
+  const r = q ? F.filter(e => [e.tx, e.ne, e.pl, e.ej].some(x => fold(x).includes(q))) : F;
+  return head + rev + (F.length > 8 ? `<input class="field" id="fq" placeholder="${esc(t('favSearch'))}" value="${esc(V.fq || '')}" autocomplete="off" autocapitalize="off" spellcheck="false">` : '') + `<div id="fres">${favList(r)}</div>`;
+}
+const favList = r => `<div class="card${r.length ? '' : ' mt'}">${r.length ? r.map(e => `<div class="frow">${erow(e)}${playBtns(e)}${starBtn(e)}</div>`).join('') : `<div class="empty">${t('noResults')}</div>`}</div>`;
 function vWords() {
   return `<input class="field" id="q" placeholder="${esc(t('search'))}" value="${esc(V.q)}" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="wres">${wresHTML()}</div>`;
 }
@@ -402,7 +425,7 @@ function sheetHTML() {
     const e = E[s.i]; if (!e) { V.sheet = null; return ''; }
     const fld = (k, v) => v ? `<div class="fld"><small>${t(k)}</small><div>${esc(v)}</div></div>` : '';
     const qs = ASKS.filter(q => q.k === e.vk);
-    b = `<div class="center">${picHTML(e, 'lg')}<div class="tico mt" style="font-size:28px">${esc(e.tx)}</div><div class="mt">${regChip(e)}</div>
+    b = `<div class="center">${picHTML(e, 'lg')}<div class="ttl mt"><div class="tico" style="font-size:28px">${esc(e.tx)}</div>${starBtn(e, 'big')}</div><div class="mt">${regChip(e)}</div>
     <div class="mt" style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap">${hasVoice(e) ? playBtns(e, true) : voiceTag()}</div>
     <div class="mt">${stateTags(e)}${isHid(e) ? ` <span class="tag">🚫 ${t('hidTag')}</span>` : ''}</div>
     <button class="btn ${known(e.i) ? '' : 's'} sm mt" data-a="known" data-i="${e.i}" style="max-width:260px;margin-left:auto;margin-right:auto">${known(e.i) ? '✓ ' + t('knownOn') : t('known')}</button><div class="small mt">${t('knownHint')}</div></div>
@@ -422,7 +445,7 @@ function sheetHTML() {
       const pct = Math.round(100 * Math.min(s.done, s.tot) / Math.max(1, s.tot)), isNew = !S.cards[e.i] || S.cards[e.i].due == null;
       b = `<div class="rv-top"><div class="bar"><i style="width:${pct}%"></i></div><span class="small">${Math.min(s.done, s.tot)}/${s.tot}</span><button class="rv-x" data-a="close" aria-label="${esc(t('close'))}">✕</button></div>
       <div class="center rv-card">${isNew ? `<span class="tag m">✨ ${t('rvNew')}</span>` : ''}${picHTML(e, 'lg')}
-      <div class="tico mt" style="font-size:30px">${esc(e.tx)}</div><div class="mt">${regChip(e)}</div>
+      <div class="ttl mt"><div class="tico" style="font-size:30px">${esc(e.tx)}</div>${starBtn(e, 'big')}</div><div class="mt">${regChip(e)}</div>
       <div class="mt" style="display:flex;gap:12px;justify-content:center">${hasVoice(e) ? playBtns(e, true) : voiceTag()}</div>
       ${s.shown ? `<div class="rv-ans"><div class="fld"><small>${t('fNeu')}</small><div>${esc(e.ne)}</div></div>${e.pl ? `<div class="fld"><small>${t('fPl')}</small><div>${esc(e.pl)}</div></div>` : ''}${e.ej ? `<div class="fld"><small>${t('fEj')}</small><div>${esc(e.ej)}</div></div>` : ''}${e.nc ? `<div class="fld"><small>${t('fNote')}</small><div>${esc(e.nc)}</div></div>` : ''}</div>
         <div class="rv-btns mt2">${[0, 1, 2].map(g => `<button class="btn ${g === 0 ? 'bad' : g === 1 ? '' : 's'}" data-a="rvgrade" data-g="${g}">${t('rvG' + g)}<small>${nextLabel(e.i, g)}</small></button>`).join('')}</div>`
@@ -475,6 +498,19 @@ const A = {
   entry: d => { const i = Number(d.i); if (!V.sheet || V.sheet.k !== 'entry' || V.sheet.i !== i) Voice.stop(); V.sheet = { k: 'entry', i }; const day = today(), l = S.log[day] || (S.log[day] = { v: 0 }); l.v = (l.v || 0) + 1; save(); render(); },
   known: d => { const i = Number(d.i), c = Object.assign({}, S.cards[i] || {}); if (known(i)) { c.k = 0; c.b = Math.min(c.b || 0, 2); } else { c.k = 1; c.b = Math.max(c.b || 0, 3); c.due = today() + INT[c.b]; } c.t = Date.now(); S.cards[i] = c; save(); render(); },
   rvstart: () => { const q = reviewQueue(); if (!q.length) { toast(t('rvNone')); return; } stopDial(); V.sheet = { k: 'rev', q, n: 0, shown: false, done: 0, tot: q.length }; render(); autoSay(); },
+  fav: d => {
+    const e = E[Number(d.i)]; if (!e) return; const on = !isFav(e);
+    S.fav[e.vk] = { f: on, t: Date.now() }; save();
+    if (V.tab === 'fav' && !V.sheet) { const r = $('#fres'); if (r) { const F = favs(); if (F.length) { r.innerHTML = favList(F); toast(on ? t('favAdded') : t('favRemoved')); return; } } }
+    render(); toast(on ? t('favAdded') : t('favRemoved'));
+  },
+  favrev: () => {
+    const F = favs(); if (!F.length) return; stopDial(); const d = today();
+    /* todas las favoritas: primero las vencidas o sin repasar, luego las de repaso más cercano */
+    const dueOf = e => { const c = S.cards[e.i]; return c && c.due != null ? c.due : d - 1; };
+    const q = F.slice().sort((a, b) => dueOf(a) - dueOf(b)).slice(0, 40).map(e => e.i);
+    V.sheet = { k: 'rev', q, n: 0, shown: false, done: 0, tot: q.length, fav: 1 }; render(); autoSay();
+  },
   rvshow: () => { const s = V.sheet; if (!s || s.k !== 'rev') return; s.shown = true; render(); },
   rvgrade: d => {
     const s = V.sheet; if (!s || s.k !== 'rev') return; const i = s.q[s.n], g = Number(d.g);
@@ -566,14 +602,15 @@ function boot() {
     if (a.classList.contains('ov') && ev.target.closest('[data-stop]')) return;
     const f = A[a.dataset.a]; if (f) f(a.dataset, a);
   });
-  app.addEventListener('input', ev => { if (ev.target.id === 'q') { V.q = ev.target.value; V.wn = 60; const r = $('#wres'); if (r) r.innerHTML = wresHTML(); } });
+  app.addEventListener('input', ev => { if (ev.target.id === 'fq') { V.fq = ev.target.value; const r = $('#fres'); if (r) { const q = fold(V.fq.trim()); r.innerHTML = favList(q ? favs().filter(e => [e.tx, e.ne, e.pl, e.ej].some(x => fold(x).includes(q))) : favs()); } return; }
+    if (ev.target.id === 'q') { V.q = ev.target.value; V.wn = 60; const r = $('#wres'); if (r) r.innerHTML = wresHTML(); } });
   /* teclado y mouse (Samsung DeX, tablets con teclado, PC) */
   document.addEventListener('keydown', ev => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const tg = ev.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT');
     if (ev.key === 'Escape') { back(); ev.preventDefault(); return; }
     if (typing) return;
-    if (!V.sheet && /^[1-4]$/.test(ev.key)) { A.tab({ k: TABS[Number(ev.key) - 1] }); ev.preventDefault(); }
+    if (!V.sheet && /^[1-5]$/.test(ev.key)) { A.tab({ k: TABS[Number(ev.key) - 1] }); ev.preventDefault(); }
   });
   if (!S.cfg.ok) V.sheet = { k: 'welcome' };
   const hs = (location.hash || '').slice(1); if (TABS.indexOf(hs) >= 0) V.tab = hs;

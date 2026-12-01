@@ -64,11 +64,11 @@ async function update(path, fn, msg, empty) {
 
 /* ---------------- datos */
 const SITS = window.SITS || [], BASE = window.ENTRIES || [];
-let WL = [], HID = {}, ED = {}, VI = {}, II = {}, QS = [];
+let WL = [], HID = {}, ED = {}, FAV = {}, VI = {}, II = {}, QS = [];
 async function loadAll() {
   const opt = p => getFile(p).catch(e => { if (e.message === 'repo') return { data: null }; throw e; });
   const [w, p, v, i, q] = await Promise.all([opt('words.json'), opt('progress.json'), opt('voice.json'), opt('img.json'), opt('asks.json')]);
-  WL = (w.data && w.data.words) || []; HID = (p.data && p.data.hid) || {}; ED = (p.data && p.data.ed) || {};
+  WL = (w.data && w.data.words) || []; HID = (p.data && p.data.hid) || {}; ED = (p.data && p.data.ed) || {}; FAV = (p.data && p.data.fav) || {};
   VI = (v.data && v.data.items) || {}; II = (i.data && i.data.items) || {}; QS = (q.data && q.data.items) || [];
 }
 const edOf = k => { const e = ED[k]; return e && !e.reset ? e : null; };
@@ -158,12 +158,12 @@ async function delMedia(kind, k) {
 async function setHidden(k, h, x) {
   const v = { h, t: Date.now(), by: 't' }; if (x) v.x = true;
   const d = await update('progress.json', p => { p.hid = p.hid || {}; p.hid[k] = v; }, `tutor: ${x ? 'eliminar' : h ? 'ocultar' : 'mostrar'} ${k}`, {});
-  HID = d.hid || {}; ED = d.ed || ED;
+  HID = d.hid || {}; ED = d.ed || ED; FAV = d.fav || FAV;
 }
 async function setEdit(k, v) {
   v.t = Date.now(); v.by = 't';
   const d = await update('progress.json', p => { p.ed = p.ed || {}; p.ed[k] = v; }, `tutor: editar ${k}`, {});
-  ED = d.ed || {}; HID = d.hid || HID;
+  ED = d.ed || {}; HID = d.hid || HID; FAV = d.fav || FAV;
 }
 
 /* ---------------- cola de subida de grabaciones: en segundo plano y con reintentos, para no frenar la sesión */
@@ -261,11 +261,11 @@ function serialHTML() {
 /* ================================================================ 📚 Frases */
 const WF = { kind: 'e', filter: 'all', q: '', cur: null };
 let delQ = null, EDT = null, PPREV = null;
-const FILTERS = [['all', 'Todas'], ['novoice', 'Sin voz'], ['old', 'Desactualizada'], ['nophoto', 'Sin foto'], ['hidden', 'Ocultas'], ['plrev', 'Polaco por revisar'], ['sedit', 'Corregidas por ella'], ['asked', 'Con preguntas']];
+const FILTERS = [['all', 'Todas'], ['novoice', 'Sin voz'], ['old', 'Desactualizada'], ['nophoto', 'Sin foto'], ['hidden', 'Ocultas'], ['plrev', 'Polaco por revisar'], ['sedit', 'Corregidas por ella'], ['asked', 'Con preguntas'], ['fav', 'Favoritas de ella']];
 function wList() {
   const q = norm(WF.q), f = WF.filter;
   return items().filter(x => x.kind === WF.kind || (WF.kind === 'e' && x.kind === 't')).filter(x => (!q || norm(x.tx + ' ' + x.ne + ' ' + x.pl).includes(q)) &&
-    (f === 'all' ? true : f === 'novoice' ? vState(x) === 'none' : f === 'old' ? vState(x) === 'old' : f === 'nophoto' ? (x.kind !== 'd' && !II[x.key]) : f === 'hidden' ? isHid(x.key) : f === 'plrev' ? plRev(x) : f === 'sedit' ? x.ed === 's' : f === 'asked' ? QS.some(q => q.k === x.key) : true));
+    (f === 'all' ? true : f === 'novoice' ? vState(x) === 'none' : f === 'old' ? vState(x) === 'old' : f === 'nophoto' ? (x.kind !== 'd' && !II[x.key]) : f === 'hidden' ? isHid(x.key) : f === 'plrev' ? plRev(x) : f === 'sedit' ? x.ed === 's' : f === 'asked' ? QS.some(q => q.k === x.key) : f === 'fav' ? !!(FAV[x.key] && FAV[x.key].f) : true));
 }
 function picOf(x) {
   if (PPREV && WF.cur === x.key) return `<div class="pic md photo"><img src="${PPREV.url}" alt=""></div>`;

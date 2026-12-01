@@ -88,13 +88,48 @@ async function device(name, vp, lang) {
   await ctx.close();
 }
 
+/* ---- 5. favoritas: estrella en la ficha y en el repaso, sección propia, búsqueda, repaso y sincronización */
+{
+  const { ctx, p } = await device('favoritas');
+  await p.click('[data-a="tab"][data-k="fav"]');
+  ok((await p.textContent('main')).includes('Todavía no tienes favoritas'), 'Favoritas vacía explica cómo guardar');
+  const ids = await p.evaluate(() => window.__tb.E().filter(e => e).slice(0, 10).map(e => e.i));
+  for (const i of ids.slice(0, 9)) { await p.evaluate(i => window.__tb.A.entry({ i }), i); await p.click('#ov [data-a="fav"]'); }
+  ok(await p.evaluate(() => document.querySelector('#ov .star').classList.contains('on')), 'la estrella de la ficha queda marcada');
+  await p.click('#ov .sheet [data-a="close"]');
+  ok(await p.evaluate(() => document.querySelectorAll('#fres .frow').length) === 9, 'las 9 favoritas aparecen en su sección');
+  ok(await p.isVisible('#fq') && await p.isVisible('[data-a="favrev"]'), 'búsqueda y «Repasar favoritas»');
+  await p.screenshot({ path: join(ROOT, 'shots/mej_favoritas.png') });
+  const tx = await p.evaluate(i => window.__tb.E()[i].tx, ids[0]);
+  await p.fill('#fq', tx);
+  ok(await p.evaluate(() => document.querySelectorAll('#fres .frow').length) >= 1 && (await p.textContent('#fres')).includes(tx), 'buscar dentro de favoritas');
+  await p.fill('#fq', '');
+  await p.click('#fres .frow:first-child [data-a="fav"]');
+  ok(await p.evaluate(() => document.querySelectorAll('#fres .frow').length) === 8, 'quitar la estrella la saca de la lista');
+  await p.click('[data-a="favrev"]');
+  ok(await p.evaluate(() => window.__tb.V.sheet.q.length) === 8 && await p.isVisible('#ov .star.on'), 'el repaso de favoritas trae todas, con su estrella');
+  await p.click('[data-a="rvshow"]'); await p.click('[data-a="rvgrade"][data-g="1"]');
+  ok(await p.evaluate(() => window.__tb.V.sheet.done) === 1, 'el repaso de favoritas también guarda la nota');
+  await p.click('.rv-x');
+  /* durante el repaso normal también se puede marcar */
+  await p.evaluate(() => window.__tb.A.tab({ k: 'today' })); await p.click('[data-a="rvstart"]'); await p.click('#ov [data-a="fav"]');
+  const vk = await p.evaluate(() => window.__tb.E()[window.__tb.V.sheet.q[0]].vk);
+  ok(await p.evaluate(k => !!(window.__tb.S().fav[k] && window.__tb.S().fav[k].f !== undefined), vk), 'se marca o desmarca desde el repaso');
+  /* fusión: por clave gana el último cambio */
+  const m = await p.evaluate(() => { const a = { cards: {}, fav: { e1: { f: true, t: 10 }, e2: { f: true, t: 50 } }, log: {}, hid: {}, ed: {} }; const r = { fav: { e1: { f: false, t: 20 }, e2: { f: false, t: 40 }, e3: { f: true, t: 5 } } }; const o = TBSync.merge(a, r); return [o.fav.e1.f, o.fav.e2.f, o.fav.e3.f, 'fav' in TBSync.toRemote(Object.assign({ cfg: {}, log: {}, dev: 'x' }, o))]; });
+  ok(JSON.stringify(m) === '[false,true,true,true]', 'favoritas se sincronizan entre dispositivos (gana el último cambio)');
+  await p.keyboard.press('Escape'); await p.keyboard.press('3');
+  ok(await p.evaluate(() => window.__tb.V.tab) === 'fav', 'tecla 3 abre Favoritas');
+  await ctx.close();
+}
+
 /* ---- 4. rendimiento con CPU x4: cada pestaña se pinta en menos de 20 ms (objetivo de F6) */
 {
   const { ctx, p } = await device('rendimiento');
   const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const res = await p.evaluate(() => {
     const tb = window.__tb, o = {};
-    for (const k of ['today', 'sit', 'words', 'me']) { tb.A.tab({ k }); const ts = []; for (let n = 0; n < 6; n++) { const t0 = performance.now(); tb.render(); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); o[k] = +ts[3].toFixed(1); }
+    for (const k of ['today', 'sit', 'fav', 'words', 'me']) { tb.A.tab({ k }); const ts = []; for (let n = 0; n < 6; n++) { const t0 = performance.now(); tb.render(); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); o[k] = +ts[3].toFixed(1); }
     tb.A.tab({ k: 'today' }); const t0 = performance.now(); tb.A.rvstart(); o.repaso = +(performance.now() - t0).toFixed(1); tb.A.close();
     return o;
   });

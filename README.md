@@ -22,6 +22,7 @@ Funciona sin internet después de abrirla una vez.
 
 - **Hoy:** racha de días seguidos 🔥, anillo de la meta diaria (10 frases vistas o repasadas), *Repaso de hoy*, frase del día (prefiere las que tienen tu voz) y situación del día.
 - **Repaso espaciado:** ficha con el texto tico y tu voz → «Mostrar respuesta» → **Otra vez · Bien · Fácil**. Cajas de 0 a 6 con intervalos de 0, 1, 2, 4, 8, 16 y 32 días; «Otra vez» devuelve la frase al final de la sesión. Cada sesión trae primero lo vencido y como máximo 3 frases nuevas (9 por día), empezando por la situación del día. «La sé» manda la frase a la caja 3.
+- **Favoritas ⭐:** la estrella ☆ de cada ficha (también durante el repaso) guarda la frase en su propia pestaña, con búsqueda y «Repasar favoritas» (todas, primero las que tocan). Se sincronizan entre sus dispositivos (`fav` en `progress.json`, por clave gana el último cambio) y en la página del tutor está el filtro «Favoritas de ella».
 - **Situaciones:** cada una muestra su barra de avance, el % que ya sabe y cuántas frases tienen tu voz.
 - **Pregunta al tutor:** motivos rápidos (*¿Así se dice en Costa Rica?*, *el polaco no calza*, *¿cuándo se usa?*, *el audio no coincide*) que llegan como etiqueta en la pregunta.
 
@@ -60,7 +61,7 @@ La app sincroniza al abrir, al cambiar de app, cada 4 minutos, 20 segundos despu
 | Tarjetas (`cards`: «La sé») | por frase, gana el cambio más nuevo |
 | Registro (`logs`: fichas vistas por día) | uno por dispositivo |
 | Ajustes sincronizados | gana el último que escribió (el idioma de la interfaz es de cada dispositivo) |
-| Ocultos y ediciones (`hid`, `ed`) | por clave, gana el último cambio |
+| Ocultos, ediciones y favoritas (`hid`, `ed`, `fav`) | por clave, gana el último cambio |
 | Borrar el progreso (`resetAt`) | descarta las tarjetas anteriores en todos los dispositivos |
 
 > ⚠️ El enlace y el código llevan el token. Compártelos solo con la estudiante y con tus dispositivos. El código va en el `#` de la dirección (el navegador nunca lo envía al servidor) y la app lo borra de la barra de direcciones al leerlo. Si se filtra, revoca el token en GitHub y crea otro.
@@ -73,7 +74,7 @@ La app sincroniza al abrir, al cambiar de app, cada 4 minutos, 20 segundos despu
 |---|---|
 | ➕ Agregar | texto tico, neutro, polaco (opcional), registro, situación, ejemplo, nota y foto de la galería. El emoji se asigna solo. «Revisar» usa [LanguageTool](https://dev.languagetool.org/public-http-api) en español y oculta las alertas de las palabras de la **lista tica** (todas las frases aprobadas + las que agregas o marcas con «Es tico, permitir»). |
 | 🎙️ Grabar en serie | recorre lo que no tiene tu voz o quedó desactualizado, filtrado por situación: ver → grabar → escuchar → guardar o repetir → siguiente. Contador «X de Y grabadas». La subida va en cola, en segundo plano y con reintentos. Teclado: Espacio, Enter, P, →. |
-| 📚 Frases | filtros *sin voz · desactualizada · sin foto · ocultas · polaco por revisar · corregidas por ella · con preguntas*; por frase o línea de diálogo: editar, grabar, foto, ocultar y eliminar definitivamente. |
+| 📚 Frases | filtros *sin voz · desactualizada · sin foto · ocultas · polaco por revisar · corregidas por ella · con preguntas · favoritas de ella*; por frase o línea de diálogo: editar, grabar, foto, ocultar y eliminar definitivamente. |
 | 💬 Preguntas | la bandeja de «Pregunta al tutor»; tu respuesta le aparece a ella en la ficha y en Progreso. |
 
 Grabación: [MediaRecorder](https://developer.mozilla.org/es/docs/Web/API/MediaRecorder) → recorte de silencios y normalización → MP3 de 24 kHz y 48 kbps con [lamejs](https://github.com/zhuker/lamejs) (LGPL). Fotos: JPEG, lado mayor 720 px, calidad 0.82. Cada grabación guarda el texto que se grabó: si el texto cambia, la app la ignora y la frase queda «desactualizada» hasta que la grabes de nuevo.
@@ -84,7 +85,7 @@ Si agregas una frase sin polaco queda «polaco pendiente»: Claude lo propone en
 
 | Archivo del repo de datos | Contenido |
 |---|---|
-| `progress.json` | progreso, ocultos (`hid`) y ediciones (`ed`) de los dos |
+| `progress.json` | progreso, ocultos (`hid`), ediciones (`ed`) y favoritas (`fav`) |
 | `words.json` | frases del tutor (IDs desde 5000; solo se agregan, las borradas se marcan) |
 | `voice.json`, `voice/*.mp3` | tus grabaciones, con el texto grabado |
 | `img.json`, `img/*.jpg` | tus fotos |
