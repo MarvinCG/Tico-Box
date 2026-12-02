@@ -123,14 +123,33 @@ async function device(name, vp, lang) {
   await ctx.close();
 }
 
+/* ---- 6. tema navideño Costa Rica · Polonia */
+{
+  const { ctx, p } = await device('navidad');
+  await p.evaluate(() => { window.__tb.S().cfg.xmas = 'on'; window.__tb.render(); });
+  ok(await p.isVisible('.xm-card') && await p.evaluate(() => document.body.classList.contains('xmas')) && (await p.textContent('.hero')).includes('Wesołych Świąt'), 'tema navideño: luces, saludo doble y tarjeta «Navidad en dos países»');
+  const miss = await p.evaluate(() => window.__tb.XMAS.filter(x => x.cr.k && !window.__tb.byKey(x.cr.k)).map(x => x.cr.k));
+  ok(!miss.length, 'cada tradición tica enlaza una frase publicada' + (miss.length ? ' (faltan ' + miss + ')' : ''));
+  const seen = new Set();
+  for (let k = 0; k < 14; k++) { seen.add(await p.textContent('.xm-side.xpl b')); await p.click('[data-a="xmstep"][data-v="1"]'); }
+  ok(seen.size === 14, 'las flechas recorren las 14 tradiciones');
+  if (await p.isVisible('.xm-side.xcr [data-a="entry"]')) { await p.click('.xm-side.xcr [data-a="entry"]'); ok(await p.isVisible('#ov .ttl'), 'la tradición tica abre su ficha'); await p.click('#ov .sheet [data-a="close"]'); }
+  await p.screenshot({ path: join(ROOT, 'shots/mej_navidad.png') });
+  await p.evaluate(() => window.__tb.A.tab({ k: 'me' })); await p.click('[data-a="cfg"][data-k="xmas"][data-v="off"]');
+  await p.evaluate(() => window.__tb.A.tab({ k: 'today' }));
+  ok(!(await p.isVisible('.xm-card')) && !(await p.evaluate(() => document.body.classList.contains('xmas'))), 'el tema se apaga en Progreso › Tema navideño');
+  await ctx.close();
+}
+
 /* ---- 4. rendimiento con CPU x4: cada pestaña se pinta en menos de 20 ms (objetivo de F6) */
 {
   const { ctx, p } = await device('rendimiento');
+  await p.evaluate(() => { window.__tb.S().cfg.xmas = 'on'; });
   const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const res = await p.evaluate(() => {
     const tb = window.__tb, o = {};
     for (const k of ['today', 'sit', 'fav', 'words', 'me']) { tb.A.tab({ k }); const ts = []; for (let n = 0; n < 6; n++) { const t0 = performance.now(); tb.render(); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); o[k] = +ts[3].toFixed(1); }
-    tb.A.tab({ k: 'today' }); const t0 = performance.now(); tb.A.rvstart(); o.repaso = +(performance.now() - t0).toFixed(1); tb.A.close();
+    tb.A.tab({ k: 'today' }); const rs = []; for (let n = 0; n < 5; n++) { const t0 = performance.now(); tb.A.rvstart(); rs.push(performance.now() - t0); tb.A.close(); } rs.sort((a, b) => a - b); o.repaso = +rs[2].toFixed(1);
     return o;
   });
   console.log('  · ms por pintado con CPU x4:', JSON.stringify(res));

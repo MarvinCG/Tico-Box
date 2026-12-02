@@ -34,6 +34,9 @@ es: {
  aboutTxt: 'Tico Box: el español de Costa Rica para hablantes de polaco. La única voz de la app es la del tutor, grabada por él; no hay voz sintética. Imágenes: Twemoji, © Twitter, Inc. y colaboradores, CC-BY 4.0. Contenido: {s} situaciones, {n} frases. Funciona sin internet.',
  welcome: 'Bienvenida a Tico Box', wTxt: 'Elige el idioma de la app. Puedes cambiarlo después.',
  keys: 'Teclado: 1–5 cambiar de pestaña · Esc volver',
+ xmT: 'Navidad en dos países', xmSub: 'Costa Rica 🇨🇷 y Polonia 🇵🇱: cada día, una tradición de cada lado.', xmHello: '¡Feliz Navidad! · Wesołych Świąt!', xmHeroSub: 'Navidad tica y Wigilia polaca: dos maneras de celebrar.',
+ xmLeft: 'Faltan {n} días para Nochebuena (Wigilia)', xmLeft1: 'Mañana es Nochebuena (Wigilia)', xmEve: '¡Hoy es Nochebuena y Wigilia!', xmDay: '¡Feliz Navidad! · Wesołych Świąt!', xmNY: 'Faltan {n} días para Año Nuevo', xmNY0: '¡Feliz Año Nuevo! · Szczęśliwego Nowego Roku!', xmKings: 'Las fiestas siguen hasta el 6 de enero (Trzech Króli).',
+ xmOpen: 'Navidad y fiestas', xmPrev: 'Tradición anterior', xmNext: 'Tradición siguiente', xmSet: 'Tema navideño', xmAuto: 'Auto (1 dic – 6 ene)', xmOn: 'Siempre', xmOff: 'No',
  fav: 'Favoritas', favSub: 'Tus frases guardadas, aparte de las demás, para repasarlas sin buscarlas.', favOn: 'Guardar en favoritas', favOff: 'Quitar de favoritas',
  favEmptyT: 'Todavía no tienes favoritas', favEmptySub: 'Toca la estrella ☆ en cualquier ficha (o durante el repaso) y la frase aparece aquí.', favGo: 'Ir a Frases',
  favRevT: 'Repasar favoritas', favRevSub: '{n} favoritas · {d} por repasar', favRev: 'Repasar favoritas', favSearch: 'Buscar en favoritas…',
@@ -90,6 +93,9 @@ pl: {
  aboutTxt: 'Tico Box: hiszpański z Kostaryki dla osób mówiących po polsku. Jedyny głos w aplikacji to głos nauczyciela, nagrany przez niego; nie ma głosu syntetycznego. Obrazki: Twemoji, © Twitter, Inc. i współtwórcy, CC-BY 4.0. Treść: {s} sytuacji, {n} zwrotów. Działa bez internetu.',
  welcome: 'Witaj w Tico Box', wTxt: 'Wybierz język aplikacji. Możesz go później zmienić.',
  keys: 'Klawiatura: 1–5 zmiana zakładki · Esc wstecz',
+ xmT: 'Święta w dwóch krajach', xmSub: 'Kostaryka 🇨🇷 i Polska 🇵🇱: codziennie jedna tradycja z każdej strony.', xmHello: '¡Feliz Navidad! · Wesołych Świąt!', xmHeroSub: 'Kostarykańskie Boże Narodzenie i polska Wigilia: dwa sposoby świętowania.',
+ xmLeft: 'Do Wigilii (Nochebuena) zostało {n} dni', xmLeft1: 'Jutro Wigilia (Nochebuena)', xmEve: 'Dziś Wigilia i Nochebuena!', xmDay: '¡Feliz Navidad! · Wesołych Świąt!', xmNY: 'Do Nowego Roku zostało {n} dni', xmNY0: '¡Feliz Año Nuevo! · Szczęśliwego Nowego Roku!', xmKings: 'Święta trwają do 6 stycznia (Trzech Króli).',
+ xmOpen: 'Boże Narodzenie i święta', xmPrev: 'Poprzednia tradycja', xmNext: 'Następna tradycja', xmSet: 'Motyw świąteczny', xmAuto: 'Auto (1 gru – 6 sty)', xmOn: 'Zawsze', xmOff: 'Nie',
  fav: 'Ulubione', favSub: 'Twoje zapisane zwroty, osobno od reszty, żeby powtarzać je bez szukania.', favOn: 'Dodaj do ulubionych', favOff: 'Usuń z ulubionych',
  favEmptyT: 'Nie masz jeszcze ulubionych', favEmptySub: 'Dotknij gwiazdki ☆ na dowolnej fiszce (albo podczas powtórki), a zwrot pojawi się tutaj.', favGo: 'Przejdź do Zwrotów',
  favRevT: 'Powtórz ulubione', favRevSub: '{n} ulubionych · {d} do powtórki', favRev: 'Powtórz ulubione', favSearch: 'Szukaj w ulubionych…',
@@ -133,7 +139,7 @@ const t = (k, v) => { let s = (T[S.cfg.ui] || T.es)[k]; if (s == null) s = T.es[
 /* ------------------------------------------------------------ estado */
 const KEY = 'ticobox.v1';
 const newDev = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const blank = () => ({ v: 1, dev: newDev(), cards: {}, log: {}, ol: {}, hid: {}, ed: {}, fav: {}, devs: {}, cfgT: 0, resetAt: 0, cfg: { ui: 'es', ok: false } });
+const blank = () => ({ v: 1, dev: newDev(), cards: {}, log: {}, ol: {}, hid: {}, ed: {}, fav: {}, devs: {}, cfgT: 0, resetAt: 0, cfg: { ui: 'es', ok: false, xmas: 'auto' } });
 const store = {
   get() { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return null; },
   set(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -178,6 +184,40 @@ const regChip = e => e.r ? `<em class="rg ${e.r}">${t('r_' + e.r)}</em>` : '';
 function isHid(e) { const h = S.hid[e.vk]; return !!(h && h.h); }
 function isDel(e) { const h = S.hid[e.vk]; return !!(h && h.h && h.x); }
 const live = () => E.filter(e => e && !isHid(e));
+/* ---- tema navideño compartido Costa Rica · Polonia (1 dic – 6 ene; ajuste por dispositivo: auto · on · off) */
+const xmasOn = () => { const c = S.cfg.xmas || 'auto'; if (c === 'on') return true; if (c === 'off') return false; const n = new Date(), m = n.getMonth(), d = n.getDate(); return m === 11 || (m === 0 && d <= 6); };
+/* pares de tradiciones: cr.k = clave de una frase publicada (se abre y suena con la voz del tutor); pl.w = nombre en polaco */
+const XMAS = [
+  { cr: { w: 'La cena del 24', es: 'Muchas familias cenan tamales o pierna la noche del 24.', pl: 'Wiele rodzin je 24 grudnia wieczorem tamales albo pieczoną wieprzowinę.' }, pl: { w: 'Wigilia', es: 'La cena del 24: se espera la primera estrella, suele haber doce platos sin carne y un lugar libre en la mesa.', pl: 'Kolacja 24 grudnia: czeka się na pierwszą gwiazdkę, zwykle jest dwanaście potraw bez mięsa i wolne miejsce przy stole.' } },
+  { cr: { k: 'e287', es: 'Se hacen en familia, en la tamaleada, y se envuelven en hoja de plátano.', pl: 'Robi się je razem z rodziną (tamaleada) i zawija w liście bananowca.' }, pl: { w: 'Pierogi z kapustą i grzybami', es: 'No faltan en la Wigilia y también se preparan en familia.', pl: 'Nie może ich zabraknąć na Wigilii; też lepi się je razem z rodziną.' } },
+  { cr: { k: 'e291', es: 'Es quien trae los regalos la noche del 24.', pl: 'To on przynosi prezenty w noc z 24 na 25 grudnia.' }, pl: { w: 'Prezenty pod choinką', es: 'Los regalos se abren el 24 después de la cena; según la región los trae Mikołaj, el Gwiazdor o el Aniołek.', pl: 'Prezenty otwiera się 24 grudnia po kolacji; zależnie od regionu przynosi je Mikołaj, Gwiazdor albo Aniołek.' } },
+  { cr: { k: 'e290', es: 'El belén que se arma en la casa.', pl: 'Szopka ustawiana w domu.' }, pl: { w: 'Szopka', es: 'El belén; en Cracovia hay un concurso de belenes muy famoso.', pl: 'W Krakowie odbywa się słynny konkurs szopek.' } },
+  { cr: { k: 'e293', es: 'Bebida de huevo, leche y licor.', pl: 'Napój z jajek, mleka i likieru.' }, pl: { w: 'Kompot z suszu', es: 'Bebida de frutas secas que se toma en la Wigilia.', pl: 'Napój z suszonych owoców, pity w Wigilię.' } },
+  { cr: { k: 'e297', es: 'Desfile nocturno navideño en San José.', pl: 'Nocna świąteczna parada w San José.' }, pl: { w: 'Jarmark bożonarodzeniowy', es: 'Mercado navideño en las plazas de las ciudades.', pl: 'Świąteczny targ na rynkach miast.' } },
+  { cr: { w: 'La misa de gallo', es: 'La misa de la noche del 24.', pl: 'Msza w noc z 24 na 25 grudnia.' }, pl: { w: 'Pasterka', es: 'La misa de medianoche, del 24 al 25.', pl: 'Msza o północy z 24 na 25 grudnia.' } },
+  { cr: { k: 'e295', es: 'Pierna de cerdo al horno para la cena navideña.', pl: 'Pieczony udziec wieprzowy na świąteczną kolację.' }, pl: { w: 'Opłatek', es: 'Antes de la cena de Wigilia se comparte una oblea y se dan buenos deseos.', pl: 'Przed kolacją wigilijną dzieli się opłatkiem i składa życzenia.' } },
+  { cr: { w: 'Los villancicos', es: 'Las canciones de Navidad.', pl: 'Piosenki bożonarodzeniowe.' }, pl: { w: 'Kolędy', es: 'Villancicos tradicionales que se cantan en familia.', pl: 'Tradycyjne pieśni śpiewane razem z rodziną.' } },
+  { cr: { k: 'e296', es: 'Desfile de caballos el 26 de diciembre.', pl: 'Parada koni 26 grudnia.' }, pl: { w: 'Drugi dzień świąt', es: 'El 26 de diciembre también es feriado: se visita a la familia.', pl: '26 grudnia to też dzień wolny: odwiedza się rodzinę.' } },
+  { cr: { k: 'e262', es: 'En diciembre empieza la época seca: sol y viento.', pl: 'W grudniu zaczyna się pora sucha: słońce i wiatr.' }, pl: { w: 'Zima', es: 'Frío, a veces nieve, y oscurece muy temprano por la tarde.', pl: 'Zimno, czasem śnieg, a po południu bardzo wcześnie robi się ciemno.' } },
+  { cr: { k: 'e310', es: 'Fuegos artificiales y petardos de fin de año.', pl: 'Fajerwerki i petardy na koniec roku.' }, pl: { w: 'Sylwester', es: 'La noche del 31: fiesta y fuegos artificiales a medianoche.', pl: 'Noc 31 grudnia: zabawa i fajerwerki o północy.' } },
+  { cr: { k: 'e298', es: 'Feria de fin de año con toros a la tica.', pl: 'Jarmark na koniec roku z «toros a la tica»: ludzie wchodzą na arenę z bykiem, którego się nie zabija.' }, pl: { w: 'Trzech Króli', es: 'El 6 de enero es feriado; en la puerta se escribe con tiza K+M+B y el año.', pl: '6 stycznia to dzień wolny; na drzwiach pisze się kredą K+M+B i rok.' } },
+  { cr: { k: 'e292', es: 'Rezo para guardar el portal, en enero o febrero.', pl: 'Modlitwa przy chowaniu szopki, w styczniu albo lutym.' }, pl: { w: 'Kolęda', es: 'En las semanas después de Navidad, el párroco visita las casas.', pl: 'W tygodniach po świętach ksiądz odwiedza domy.' } }
+];
+function xmCount() {
+  const n = new Date(), y = n.getMonth() === 0 ? n.getFullYear() - 1 : n.getFullYear(), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const days = to => Math.round((to - d0) / 864e5), eve = days(new Date(y, 11, 24)), ny = days(new Date(y + 1, 0, 1));
+  return eve > 1 ? t('xmLeft', { n: eve }) : eve === 1 ? t('xmLeft1') : eve === 0 ? t('xmEve') : eve >= -2 ? t('xmDay') : ny > 0 ? t('xmNY', { n: ny }) : ny === 0 ? t('xmNY0') : t('xmKings');
+}
+function xmIdx() { const n = new Date(); if (n.getMonth() === 11 && n.getDate() === 24) return 0; return ((today() + (V.xp || 0)) % XMAS.length + XMAS.length) % XMAS.length; }
+function xmCard() {
+  const p = XMAS[xmIdx()], ui = S.cfg.ui === 'pl' ? 'pl' : 'es', ce = p.cr.k ? byKey(p.cr.k) : null, crOk = ce && !isHid(ce);
+  const nav = SITS.findIndex(s => s.k === 'navidad');
+  const crName = crOk ? `<button class="linkbtn" data-a="entry" data-i="${ce.i}"><b class="tico">${esc(ce.tx)}</b></button>` : `<b class="tico">${esc(p.cr.w || (ce && ce.tx) || '')}</b>`;
+  return `<div class="card xm-card"><div class="xm-hd"><h2>🎄 ${t('xmT')}</h2><span class="xm-cd">${xmCount()}</span></div><p class="small" style="margin:0 0 10px">${t('xmSub')}</p>
+  <div class="xm-pair"><div class="xm-side xcr"><span class="xm-fl">🇨🇷 Costa Rica</span>${crName}${crOk ? playBtns(ce) : ''}<p>${esc(p.cr[ui])}</p></div>
+  <div class="xm-side xpl"><span class="xm-fl">🇵🇱 Polska</span><b lang="pl">${esc(p.pl.w)}</b><p>${esc(p.pl[ui])}</p></div></div>
+  <div class="xm-nav"><button class="btn g sm" data-a="xmstep" data-v="-1" aria-label="${esc(t('xmPrev'))}">‹</button><span class="small">${xmIdx() + 1}/${XMAS.length}</span><button class="btn g sm" data-a="xmstep" data-v="1" aria-label="${esc(t('xmNext'))}">›</button>${nav >= 0 && sitHas(nav) ? `<button class="btn s sm" data-a="sitopen" data-s="${nav}">🎁 ${t('xmOpen')}</button>` : ''}</div></div>`;
+}
 /* favoritas: fav[vk] = { f: true/false, t } — por clave, gana el último cambio (como hid) */
 const isFav = e => { const f = e && S.fav[e.vk]; return !!(f && f.f); };
 const favs = () => live().filter(isFav).sort((a, b) => (S.fav[b.vk].t || 0) - (S.fav[a.vk].t || 0));
@@ -283,7 +323,7 @@ function render() {
   const a = $('#base'); if (!a) return;
   const m0 = $('#main'); if (m0) views[m0.dataset.vk] = m0.scrollTop;
   const sh0 = $('#ov .sheet'), shy = sh0 && V.sheet ? sh0.scrollTop : 0;
-  document.documentElement.lang = S.cfg.ui;
+  document.documentElement.lang = S.cfg.ui; document.body.classList.toggle('xmas', xmasOn());
   let view, sh;
   try { view = V.tab === 'today' ? vToday() : V.tab === 'sit' ? (V.sit != null ? vSitOne(V.sit) : vSits()) : V.tab === 'words' ? vWords() : V.tab === 'fav' ? vFav() : vMe(); }
   catch (er) { console.warn('vista', er); view = `<div class="card"><div class="fb bad">${t('oops')}</div><button class="btn s sm mt" data-a="tab" data-k="today">${t('today')}</button></div>`; }
@@ -307,8 +347,9 @@ function vToday() {
   const rev = `<div class="card rv-cta">${ring}<div class="t"><h2>${t('rvTitle')}</h2>${q.length ? `<p class="small" style="margin:0 0 10px">${t('rvSub', { d: nd, n: q.length - Math.min(nd, q.length) })}</p><button class="btn" data-a="rvstart">▶ ${r ? t('rvMore') : t('rvStart')}</button>` : `<p class="small" style="margin:0">${t('rvClear')}</p>`}</div></div>`;
   const sit = s ? `<div class="card"><h2>${t('sitToday')}</h2><button class="wrow" style="border:0;padding:0" data-a="sitopen" data-s="${sk}"><img src="e/${s.ic}.svg" width="44" height="44" alt=""><div class="t"><b style="font-size:18px">${esc(sTitle(s))}</b><span class="gl">${esc(sOther(s))}</span></div><span class="tag">${t('open')}</span></button></div>` : '';
   const fday = `<div class="card"><h2>${t('fDay')}</h2><div style="display:flex;align-items:center;gap:10px">${erow(e)}${playBtns(e)}</div></div>`;
-  const hero2 = `<div class="card hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${t('today')}</h2><div class="big">${t('hello')}</div></div><div class="streak" title="${esc(t('streakL'))}">🔥 <b>${st}</b><small>${t('streakD', { n: st })}</small></div></div><p style="margin:6px 0 0">${t('heroSub')}</p></div>`;
-  return hero2 + rev + fday + sit;
+  const xm = xmasOn();
+  const hero2 = `<div class="card hero${xm ? ' xm' : ''}">${xm ? '<div class="snow" aria-hidden="true"></div>' : ''}<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${t('today')}</h2><div class="big">${xm ? t('xmHello') : t('hello')}</div></div><div class="streak" title="${esc(t('streakL'))}">🔥 <b>${st}</b><small>${t('streakD', { n: st })}</small></div></div><p style="margin:6px 0 0">${xm ? t('xmHeroSub') : t('heroSub')}</p></div>`;
+  return hero2 + rev + (xm ? xmCard() : '') + fday + sit;
 }
 const erow = e => `<button class="wrow" data-a="entry" data-i="${e.i}">${picHTML(e, 'sm')}<div class="t"><b class="tico">${esc(e.tx)}</b><span class="gl neu">${esc(S.cfg.ui === 'pl' && e.pl ? e.pl : e.ne)}${regChip(e)}</span></div>${isFav(e) ? '<span class="bdg fv">★</span>' : ''}${hasVoice(e) ? '<span class="bdg">🎙️</span>' : ''}${known(e.i) ? `<span class="tag m">✓ ${t('knownTag')}</span>` : e.du ? '<span class="tag du">❓</span>' : ''}</button>`;
 function vSits() {
@@ -361,6 +402,7 @@ function vMe() {
   ${voiceCard()}
   <div class="card"><h2>${t('settings')}</h2>
    <div class="srow"><div class="l">${t('ui')}</div>${seg('ui', [['es', 'Español'], ['pl', 'Polski']])}</div>
+   <div class="srow"><div class="l">🎄 ${t('xmSet')}</div>${seg('xmas', [['auto', t('xmAuto')], ['on', t('xmOn')], ['off', t('xmOff')]])}</div>
    <div class="srow"><div class="l small">${t('keys')}</div></div></div>
   ${installCard()}
   <div class="card"><h2>${t('backup')}</h2><div class="btns two"><button class="btn s sm" data-a="export">${t('export')}</button><button class="btn s sm" data-a="import">${t('import')}</button></div>
@@ -498,6 +540,7 @@ const A = {
   entry: d => { const i = Number(d.i); if (!V.sheet || V.sheet.k !== 'entry' || V.sheet.i !== i) Voice.stop(); V.sheet = { k: 'entry', i }; const day = today(), l = S.log[day] || (S.log[day] = { v: 0 }); l.v = (l.v || 0) + 1; save(); render(); },
   known: d => { const i = Number(d.i), c = Object.assign({}, S.cards[i] || {}); if (known(i)) { c.k = 0; c.b = Math.min(c.b || 0, 2); } else { c.k = 1; c.b = Math.max(c.b || 0, 3); c.due = today() + INT[c.b]; } c.t = Date.now(); S.cards[i] = c; save(); render(); },
   rvstart: () => { const q = reviewQueue(); if (!q.length) { toast(t('rvNone')); return; } stopDial(); V.sheet = { k: 'rev', q, n: 0, shown: false, done: 0, tot: q.length }; render(); autoSay(); },
+  xmstep: d => { V.xp = (V.xp || 0) + (Number(d.v) || 0); render(); },
   fav: d => {
     const e = E[Number(d.i)]; if (!e) return; const on = !isFav(e);
     S.fav[e.vk] = { f: on, t: Date.now() }; save();
@@ -519,7 +562,7 @@ const A = {
     if (s.n >= s.q.length || s.n > 40) { s.end = true; Voice.stop(); } render(); if (!s.end) autoSay();
   },
   close: () => { Voice.stop(); V.sheet = null; render(); },
-  cfg: d => { if (d.k !== 'ui') return; S.cfg.ui = d.v === 'pl' ? 'pl' : 'es'; S.cfgT = Date.now(); save(); render(); },
+  cfg: d => { if (d.k === 'xmas') { S.cfg.xmas = ['on', 'off'].indexOf(d.v) >= 0 ? d.v : 'auto'; store.set(S); render(); return; } if (d.k !== 'ui') return; S.cfg.ui = d.v === 'pl' ? 'pl' : 'es'; S.cfgT = Date.now(); save(); render(); },
   sitopen: d => { V.tab = 'sit'; V.sit = Number(d.s); V.sheet = null; views[vkey()] = 0; render(); },
   lang: d => { S.cfg.ui = d.v === 'pl' ? 'pl' : 'es'; S.cfg.ok = true; S.cfgT = Date.now(); save(); V.sheet = null; render(); },
   export: () => copyText(JSON.stringify(S)),
@@ -639,6 +682,6 @@ function boot() {
 }
 let lastCustom = '', lastAsks = '';
 function deviceName() { const u = navigator.userAgent; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'web'; }
-window.__tb = { S: () => S, LG, reviewQueue, grade, streak, V, A, E: () => E, SITS, byKey, hasVoice, ASKS: () => ASKS, render, T, bgRender };   // para las pruebas
+window.__tb = { XMAS, xmasOn, S: () => S, LG, reviewQueue, grade, streak, V, A, E: () => E, SITS, byKey, hasVoice, ASKS: () => ASKS, render, T, bgRender };   // para las pruebas
 boot();
 })();

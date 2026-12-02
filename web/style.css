@@ -271,3 +271,26 @@ nav{order:3}
 .bdg.fv{color:#e8a400}
 .ring.fv{background:conic-gradient(#e8a400 calc(var(--p)*1%),var(--line) 0)}
 .frow .bdg.fv{display:none}
+/* ---- tema navideño Costa Rica · Polonia: luces con los colores de las dos banderas y nieve en la tarjeta de Hoy */
+.xmas .top{position:relative}
+.xmas .top:after{content:'';position:absolute;left:0;right:0;bottom:-13px;height:12px;pointer-events:none;z-index:2;
+  background-image:radial-gradient(circle at 50% 60%,#fff 3.2px,transparent 4px),radial-gradient(circle at 50% 60%,#dc143c 3.2px,transparent 4px),radial-gradient(circle at 50% 60%,#4f7bff 3.2px,transparent 4px),radial-gradient(circle at 50% 60%,#ffd447 3.2px,transparent 4px);
+  background-size:72px 12px;background-position:0 0,18px 0,36px 0,54px 0;background-repeat:repeat-x;filter:drop-shadow(0 0 3px rgba(255,212,71,.55));animation:xmblink 2.4s steps(2) infinite}
+@keyframes xmblink{50%{filter:drop-shadow(0 0 1px rgba(255,212,71,.2)) brightness(.8)}}
+.hero.xm{background:linear-gradient(135deg,#0b5a3c,#002b7f 55%,#8c1020)}
+.hero .snow{position:absolute;inset:-40px 0 0 0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(circle,#fff 1.6px,transparent 2.4px),radial-gradient(circle,#fff 1px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.8) 2px,transparent 2.8px);
+  background-size:70px 70px,43px 43px,110px 110px;background-position:0 0,20px 15px,50px 30px;animation:xmsnow 14s linear infinite}
+.hero.xm>*:not(.snow){position:relative}
+@keyframes xmsnow{to{background-position:30px 70px,0 58px,90px 140px}}
+@media (prefers-reduced-motion:reduce){.xmas .top:after,.hero .snow{animation:none}}
+.xm-card{position:relative;overflow:hidden;padding-top:20px}.xm-card:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#002b7f 0 25%,#fff 25% 37%,#ce1126 37% 63%,#fff 63% 75%,#dc143c 75%)}
+.xm-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.xm-hd h2{margin-bottom:2px}
+.xm-cd{font-weight:800;font-size:13px;color:#8c1020;background:#fde8ea;padding:3px 10px;border-radius:99px}
+.xm-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xm-side{background:var(--sky);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.xm-side.xpl{background:#fdecee}.xm-side b{font-size:17px}.xm-side p{margin:0;font-size:14px;color:var(--mute)}
+.xm-fl{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.xm-nav{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.xm-nav .btn{width:auto}.xm-nav .btn.g{min-width:42px}
+@media (prefers-color-scheme:dark){.xm-side.xpl{background:#3a1d26}.xm-cd{background:#3a1d26;color:#ffb3bc}}
+@media (max-width:380px){.xm-pair{grid-template-columns:1fr}}
